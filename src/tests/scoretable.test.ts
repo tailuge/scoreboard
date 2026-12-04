@@ -40,6 +40,23 @@ describe("ScoreTable", () => {
     expect(await scoreTable.topTen("nineball")).toHaveLength(10)
   })
 
+  it("should hide scores older than 7 days", async () => {
+    const week = 7 * 24 * 60 * 60 * 1000
+    let clock = Date.UTC(2026, 0, 1)
+    const scoreTable = new ScoreTable(mockKv, () => clock)
+
+    await scoreTable.add("nineball", 100, "user", { some: "data" })
+    const [item] = await scoreTable.topTen("nineball")
+    expect(item.name).toEqual("user")
+
+    clock += week
+    expect(await scoreTable.topTen("nineball")).toHaveLength(1)
+
+    clock += 1
+    expect(await scoreTable.topTen("nineball")).toHaveLength(0)
+    expect(await scoreTable.getById("nineball", item.id)).toBeUndefined()
+  })
+
   it("should throw error for invalid ruletype", async () => {
     const scoreTable = new ScoreTable(mockKv)
     await expect(

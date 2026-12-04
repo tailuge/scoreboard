@@ -10,18 +10,29 @@ import { getUID } from "@/utils/uid"
 const DEFAULT_RETAIN_COUNT = 10
 const RETAIN_BY_RULE_TYPE: Record<string, number> = { sagu: 60 }
 
+// Scores drop off the leaderboard 7 days after they were submitted.
+const RETENTION_MS = 7 * 24 * 60 * 60 * 1000
+
 export class ScoreTable {
   readonly prefix = "hiscore"
   readonly replayUrl = GAME_BASE_URL
   readonly notFound = "https://scoreboard-tailuge.vercel.app/notfound.html"
 
-  constructor(private readonly store: VercelKV | Partial<VercelKV>) {}
+  constructor(
+    private readonly store: VercelKV | Partial<VercelKV>,
+    private readonly now = () => Date.now()
+  ) {}
 
   dbKey(ruletype) {
     if (!isValidGameType(ruletype)) {
       throw new Error("Invalid ruletype")
     }
     return `${this.prefix}${ruletype}`
+  }
+
+  // Rows without `at` were written before retention existed, so they expire.
+  private isLive(row: ScoreData) {
+    return typeof row.at === "number" && row.at >= this.now() - RETENTION_MS
   }
 
   async add(ruletype: string, score: number, name: string, data: any) {
@@ -31,16 +42,29 @@ export class ScoreTable {
       data: data,
       likes: 0,
       id: getUID(),
+      at: this.now(),
     }
     await this.store.zadd(this.dbKey(ruletype), {
       score: score,
       member: scoreData,
     })
+    // Prune before trim, so an expired score never holds a slot.
+    await this.pruneExpired(ruletype)
     return this.trim(ruletype)
   }
 
   retainCount(ruletype: string) {
     return RETAIN_BY_RULE_TYPE[ruletype] ?? DEFAULT_RETAIN_COUNT
+  }
+
+  private async pruneExpired(ruletype: string) {
+    const key = this.dbKey(ruletype)
+    const rows: ScoreData[] = await this.store.zrange(key, 0, -1)
+    const expired = rows.filter((row) => !this.isLive(row))
+    if (expired.length === 0) {
+      return
+    }
+    await this.store.zrem(key, ...expired)
   }
 
   async trim(ruletype: string) {
@@ -64,12 +88,14 @@ export class ScoreTable {
         this.retainCount(ruletype) - 1
       )
     ).reverse()
-    return data.map((row: ScoreData) => ({
-      name: row.name,
-      likes: row.likes ?? 0,
-      id: row.id,
-      score: Math.floor(row.score),
-    }))
+    return data
+      .filter((row: ScoreData) => this.isLive(row))
+      .map((row: ScoreData) => ({
+        name: row.name,
+        likes: row.likes ?? 0,
+        id: row.id,
+        score: Math.floor(row.score),
+      }))
   }
 
   async topTenMulti(ruletypes: readonly string[]) {
@@ -81,12 +107,14 @@ export class ScoreTable {
     const allData = {}
     ruletypes.forEach((type, i) => {
       const data = ((results[i] as ScoreData[]) || []).reverse()
-      allData[type] = data.map((row: ScoreData) => ({
-        name: row.name,
-        likes: row.likes ?? 0,
-        id: row.id,
-        score: Math.floor(row.score),
-      }))
+      allData[type] = data
+        .filter((row: ScoreData) => this.isLive(row))
+        .map((row: ScoreData) => ({
+          name: row.name,
+          likes: row.likes ?? 0,
+          id: row.id,
+          score: Math.floor(row.score),
+        }))
     })
     return allData
   }
@@ -104,7 +132,9 @@ export class ScoreTable {
         data: item.data,
         likes: item.likes,
         id: item.id,
+        at: item.at,
       }))
+      .filter((item: ScoreData) => this.isLive(item))
       .find((item: ScoreData) => item.id === id)
   }
 

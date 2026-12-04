@@ -4,4 +4,5 @@ export interface ScoreData {
   data: string
   likes: number
   id: string
+  at?: number
 }
