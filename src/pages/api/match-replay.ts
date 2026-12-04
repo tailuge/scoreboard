@@ -2,7 +2,6 @@ import type { NextApiRequest, NextApiResponse } from "next"
 import { kv } from "@vercel/kv"
 import { MatchResultService } from "@/services/MatchResultService"
 import { getRuleType } from "@/types/match"
-import { logger } from "@/utils/logger"
 import { CORS_HEADERS } from "@/utils/cors"
 import { GAME_BASE_URL } from "@/config"
 
@@ -64,8 +63,7 @@ export default async function handler(
       "public, s-maxage=172800, stale-while-revalidate=86400"
     )
     return res.redirect(307, viewerUrl.toString())
-  } catch (error) {
-    logger.log("Error fetching match replay:", error)
+  } catch {
     setCorsHeaders(res)
     return res.status(500).end("Internal Server Error")
   }

@@ -1,6 +1,5 @@
 import type { VercelKV } from "@vercel/kv"
 import { ScoreData } from "@/types/score"
-import { logger } from "@/utils/logger"
 import { isValidGameType } from "@/utils/gameTypes"
 import { GAME_BASE_URL } from "@/config"
 import { getUID } from "@/utils/uid"
@@ -139,9 +138,7 @@ export class ScoreTable {
   }
 
   async like(ruletype: string, id: string) {
-    logger.log("like", ruletype, id)
     const item = await this.getById(ruletype, id)
-    logger.log("item", item)
     if (!item) {
       return 0
     }

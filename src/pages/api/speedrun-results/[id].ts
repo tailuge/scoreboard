@@ -1,6 +1,5 @@
 import type { NextRequest } from "next/server"
 import { kv } from "@vercel/kv"
-import { logger } from "@/utils/logger"
 import { GAME_BASE_URL } from "@/config"
 
 export const config = {
@@ -78,8 +77,7 @@ export default async function handler(request: NextRequest) {
       "public, s-maxage=172800, stale-while-revalidate=86400"
     )
     return response
-  } catch (error) {
-    logger.log("Error fetching speedrun replay:", error)
+  } catch {
     return new Response("Internal Server Error", { status: 500 })
   }
 }

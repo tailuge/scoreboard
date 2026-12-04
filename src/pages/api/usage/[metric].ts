@@ -1,6 +1,5 @@
 import { NextRequest } from "next/server"
 import { UsageService } from "@/services/usageservice"
-import { logger } from "@/utils/logger"
 import { corsResponse, corsJson } from "@/utils/cors"
 
 export const config = {
@@ -18,8 +17,7 @@ export default async function handler(request: NextRequest) {
   let usageService: UsageService
   try {
     usageService = new UsageService(metric)
-  } catch (error) {
-    logger.warn("Error creating UsageService:", error)
+  } catch {
     return corsResponse("Invalid metric name", { status: 400 })
   }
 

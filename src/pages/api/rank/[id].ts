@@ -1,7 +1,6 @@
 import type { NextRequest } from "next/server"
 import { kv } from "@vercel/kv"
 import { ScoreTable } from "@/services/scoretable"
-import { logger } from "@/utils/logger"
 import { corsResponse, CORS_HEADERS } from "@/utils/cors"
 
 export const config = {
@@ -23,8 +22,7 @@ export default async function handler(request: NextRequest) {
     let url
     try {
       url = await scoretable.get(ruletype, id)
-    } catch (error) {
-      logger.warn("Error fetching rank by id:", error)
+    } catch {
       return corsResponse("Invalid ruletype", { status: 400 })
     }
     const dest = new URL(url)
@@ -33,7 +31,6 @@ export default async function handler(request: NextRequest) {
         dest.searchParams.set(key, value)
       }
     }
-    logger.log(`redirecting ${ruletype} id ${id} to ${dest}`)
     return new Response(null, {
       status: 302,
       headers: {
@@ -46,11 +43,9 @@ export default async function handler(request: NextRequest) {
   if (request.method === "PUT") {
     try {
       await scoretable.like(ruletype, id)
-    } catch (error) {
-      logger.warn("Error liking rank entry:", error)
+    } catch {
       return corsResponse("Invalid ruletype", { status: 400 })
     }
-    logger.log(`liked ${ruletype} id ${id}`)
   }
 
   return corsResponse(null, { status: 200 })

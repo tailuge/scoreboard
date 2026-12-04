@@ -1,6 +1,5 @@
 import RedisMock from "ioredis-mock"
 import { VercelKV } from "@vercel/kv"
-import { logger } from "../utils/logger"
 
 // Create an adapter class for Vercel KV
 class MockKV {
@@ -208,44 +207,6 @@ class MockKV {
    */
   async del(...keys: string[]): Promise<number> {
     return this.mockRedis.del(...keys)
-  }
-
-  async printMockRedisData() {
-    try {
-      // Retrieve all keys
-      const keys = await this.mockRedis.keys("*")
-
-      // Iterate over each key and retrieve its value
-      for (const key of keys) {
-        // Determine the type of the key to handle it appropriately
-        const type = await this.mockRedis.type(key)
-
-        let value
-        switch (type) {
-          case "string":
-            value = await this.mockRedis.get(key)
-            break
-          case "hash":
-            value = await this.mockRedis.hgetall(key)
-            break
-          case "list":
-            value = await this.mockRedis.lrange(key, 0, -1)
-            break
-          case "set":
-            value = await this.mockRedis.smembers(key)
-            break
-          case "zset":
-            value = await this.mockRedis.zrange(key, 0, -1, "WITHSCORES")
-            break
-          default:
-            value = "Unknown type"
-        }
-
-        logger.log(`Key: ${key}, Type: ${type}, Value:`, value)
-      }
-    } catch (error) {
-      console.error("Error retrieving data from mockRedis:", error)
-    }
   }
 
   async flushall(): Promise<"OK"> {

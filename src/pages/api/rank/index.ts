@@ -1,7 +1,6 @@
 import type { NextRequest } from "next/server"
 import { kv } from "@vercel/kv"
 import { ScoreTable } from "@/services/scoretable"
-import { logger } from "@/utils/logger"
 import { corsResponse } from "@/utils/cors"
 import { VALID_RULE_TYPES } from "@/utils/gameTypes"
 
@@ -24,8 +23,7 @@ export default async function handler(request: NextRequest) {
             "public, max-age=0, s-maxage=60, stale-while-revalidate=30",
         },
       })
-    } catch (error) {
-      logger.error("Error fetching all top ten ranks:", error)
+    } catch {
       return corsResponse("Internal Server Error", { status: 500 })
     }
   }
@@ -42,8 +40,7 @@ export default async function handler(request: NextRequest) {
           "public, max-age=0, s-maxage=60, stale-while-revalidate=30",
       },
     })
-  } catch (error) {
-    logger.warn("Error fetching top ten ranks:", error)
+  } catch {
     return corsResponse("Invalid ruletype", { status: 400 })
   }
 }

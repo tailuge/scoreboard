@@ -1,6 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from "react"
 import { LeaderboardItem } from "@/types/leaderboard"
-import { logger } from "@/utils/logger"
 
 export function useLeaderboard(
   ruleType: string,
@@ -28,20 +27,6 @@ export function useLeaderboard(
       } catch (err) {
         if (err instanceof Error && err.name === "AbortError") return
         setError(err instanceof Error ? err : new Error("Unknown error"))
-        const url = `/api/rank?ruletype=${ruleType}`
-        const statusMatch =
-          err instanceof Error ? /status[:\s](\d+)/.exec(err.message) : null
-        logger.error(
-          `Error fetching leaderboard data for ${ruleType}`,
-          err instanceof Error ? err : new Error("Unknown error"),
-          {
-            operation: "fetchLeaderboard",
-            file: "src/components/hooks/useLeaderboard.ts",
-            url,
-            method: "GET",
-            status: statusMatch ? Number.parseInt(statusMatch[1], 10) : null,
-          }
-        )
       } finally {
         setLoading(false)
       }
@@ -74,18 +59,8 @@ export function useLeaderboard(
             item.id === id ? { ...item, likes: (item.likes || 0) + 1 } : item
           )
         )
-      } catch (err) {
-        const url = `/api/rank/${id}?ruletype=${ruleType}`
-        logger.error(
-          `Error updating likes for ${id}`,
-          err instanceof Error ? err : new Error("Unknown error"),
-          {
-            operation: "updateLike",
-            file: "src/components/hooks/useLeaderboard.ts",
-            url,
-            method: "PUT",
-          }
-        )
+      } catch {
+        // Keep the optimistic UI unchanged when the like request fails
       }
     },
     [ruleType]

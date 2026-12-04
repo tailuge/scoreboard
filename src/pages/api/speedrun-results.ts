@@ -1,7 +1,6 @@
 import type { NextRequest } from "next/server"
 import { kv } from "@vercel/kv"
 import { getUID } from "@/utils/uid"
-import { logger } from "@/utils/logger"
 
 export const config = {
   runtime: "edge",
@@ -57,8 +56,7 @@ async function handleGet() {
     return Response.json(results, {
       headers: { "Cache-Control": "public, s-maxage=30" },
     })
-  } catch (error) {
-    logger.log("Error fetching speedrun results:", error)
+  } catch {
     return new Response("Internal Server Error", { status: 500 })
   }
 }
@@ -108,8 +106,7 @@ async function handlePost(request: NextRequest) {
       status: 201,
       headers: { "Cache-Control": "private, no-cache" },
     })
-  } catch (error) {
-    logger.log("Error adding speedrun result:", error)
+  } catch {
     return new Response("Internal Server Error", { status: 500 })
   }
 }

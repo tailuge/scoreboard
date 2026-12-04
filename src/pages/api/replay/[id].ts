@@ -1,6 +1,5 @@
 import type { NextApiRequest, NextApiResponse } from "next"
 import { Shortener } from "@/services/shortener"
-import { logger } from "@/utils/logger"
 import { kv } from "@vercel/kv"
 
 export const config = {
@@ -22,7 +21,6 @@ export default async function handler(
       redirectUrl.searchParams.set(key, value)
     }
   }
-  logger.log(`redirecting to ${redirectUrl}`)
   res.setHeader(
     "Cache-Control",
     "public, s-maxage=172800, stale-while-revalidate=86400"

@@ -1,5 +1,4 @@
 import type { VercelKV } from "@vercel/kv"
-import { logger } from "@/utils/logger"
 import { GAME_BASE_URL } from "@/config"
 
 export class Shortener {
@@ -23,9 +22,7 @@ export class Shortener {
 
   async shorten(data: any) {
     const key = (await this.keyFountain()).toString()
-    logger.log("next free key: ", key)
-    const result = await this.store.set(this.dbKey(key), data)
-    logger.log(result)
+    await this.store.set(this.dbKey(key), data)
     return {
       input: data.input,
       key: key,
@@ -35,7 +32,6 @@ export class Shortener {
 
   async replay(key: string) {
     const data = await this.store.get<any>(this.dbKey(key))
-    logger.log(data)
     if (!data) {
       return this.notFound
     }

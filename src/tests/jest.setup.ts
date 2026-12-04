@@ -1,34 +1,6 @@
 import "@testing-library/jest-dom"
 
 import { mockKv } from "./mockkv"
-import { logger } from "../utils/logger"
-
-logger.enabled = false
-
-// Silence console.log during tests
-beforeAll(() => {
-  jest.spyOn(console, "log").mockImplementation(() => {})
-  jest.spyOn(console, "debug").mockImplementation(() => {})
-})
-
-afterAll(() => {
-  jest.restoreAllMocks()
-})
-
-// Suppress expected console.error from error handling tests
-const originalConsoleError = console.error
-console.error = function (...args: any[]) {
-  if (args[0]?.includes?.("Failed to send challenge")) {
-    return
-  }
-  if (args[0]?.includes?.("Error loading server stats")) {
-    return
-  }
-  if (args[0]?.includes?.("Error fetching match history")) {
-    return
-  }
-  originalConsoleError.apply(console, args)
-} as any
 
 jest.mock("@vercel/kv", () => ({
   kv: mockKv,

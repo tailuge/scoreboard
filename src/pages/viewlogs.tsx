@@ -14,8 +14,8 @@ export default function ViewLogsPage() {
         const res = await fetch("/api/logs")
         const data = await res.json()
         setSessions(data)
-      } catch (err) {
-        console.error("Failed to fetch logs:", err)
+      } catch {
+        // Leave the viewer on an empty state if the logs cannot be fetched
       } finally {
         setLoading(false)
       }

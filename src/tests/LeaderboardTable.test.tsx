@@ -54,7 +54,6 @@ describe("LeaderboardTable", () => {
   })
 
   it("handles like button error", async () => {
-    const consoleSpy = jest.spyOn(console, "error").mockImplementation(() => {})
     globalThis.fetch = createFetchMock({
       "/api/rank/": (url, options) =>
         options?.method === "PUT"
@@ -71,11 +70,10 @@ describe("LeaderboardTable", () => {
     fireEvent.click(likeButtons[0])
 
     await waitFor(() => {
-      expect(consoleSpy).toHaveBeenCalledWith(
-        expect.stringContaining("Error updating likes")
-      )
+      // A failed like leaves the optimistic count untouched
+      expect(screen.getByText("👍 5")).toBeInTheDocument()
+      expect(screen.getByText("Player 1")).toBeInTheDocument()
     })
-    consoleSpy.mockRestore()
   })
 
   it("handles row click for replay", async () => {
