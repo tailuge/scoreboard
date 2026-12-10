@@ -1,7 +1,7 @@
-/* Ten 2rem rows fill the viewport; anything past that scrolls. The scrollbar
-   itself is hidden globally in globals.css. */
+/* Ten 1.75rem rows fill the viewport; anything past that scrolls. The
+   scrollbar itself is hidden globally in globals.css. */
 .viewport {
-  max-height: 20rem;
+  max-height: 17.5rem;
   overflow-y: auto;
   overscroll-behavior: contain;
 }
@@ -14,7 +14,7 @@
 }
 
 .row {
-  height: 2rem;
+  height: 1.75rem;
 }
 
 .row:nth-child(odd) {
@@ -31,7 +31,7 @@
 }
 
 .cell {
-  height: 2rem;
+  height: 1.75rem;
   padding: 0;
   vertical-align: middle;
 }

@@ -81,6 +81,42 @@ describe("/api/rank/[id] handler", () => {
     expect(location).not.toContain("traditional")
   })
 
+  it("should read the id from the path when no id param is sent", async () => {
+    const getSpy = jest
+      .spyOn(mockScoreTable.prototype, "get")
+      .mockResolvedValue("https://some-url.com")
+
+    const url =
+      "https://localhost/api/rank/123?ruletype=threecushion:traditional"
+    req = {
+      method: "GET",
+      nextUrl: new URL(url),
+    } as unknown as NextRequest
+
+    const response = await handler(req)
+
+    expect(getSpy).toHaveBeenCalledWith("threecushion:traditional", "123")
+    expect(response.status).toBe(302)
+    expect(response.headers.get("Location")).not.toContain("traditional")
+  })
+
+  it("should like the id from the path when no id param is sent", async () => {
+    const likeSpy = jest
+      .spyOn(mockScoreTable.prototype, "like")
+      .mockResolvedValue(0)
+
+    const url = "https://localhost/api/rank/456?ruletype=nineball"
+    req = {
+      method: "PUT",
+      nextUrl: new URL(url),
+    } as unknown as NextRequest
+
+    const response = await handler(req)
+
+    expect(likeSpy).toHaveBeenCalledWith("nineball", "456")
+    expect(response.status).toBe(200)
+  })
+
   it("should call like on PUT request", async () => {
     const likeSpy = jest
       .spyOn(mockScoreTable.prototype, "like")
