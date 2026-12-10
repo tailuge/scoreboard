@@ -1465,10 +1465,10 @@
   resolved "https://registry.yarnpkg.com/@swc/helpers/-/helpers-0.5.24.tgz#b1a41a35fcfb1413564981be1bab04b46168961b"
   integrity sha512-6tcXo4kA8HgGO7AVmawB57RYi/piBPYVHVcO6dXjX+SZw8GoHmi262sp4v2Ha2kNP9Cx84qei27yT+fjS1lxgg==
 
-"@tailuge/messaging@1.55.0":
-  version "1.55.0"
-  resolved "https://registry.yarnpkg.com/@tailuge/messaging/-/messaging-1.55.0.tgz#0a375fc1ce1e50c07158d7f147dbfd9d04ea05c8"
-  integrity sha512-px+5wxiI2loIeXL6JiYPip++bCdctD42YxkQjR4y4et0omadtFOlS0HgFfmrLqUvzqZi3d87UNDBE4gbiStLKw==
+"@tailuge/messaging@1.58.0":
+  version "1.58.0"
+  resolved "https://registry.yarnpkg.com/@tailuge/messaging/-/messaging-1.58.0.tgz#07c70607cc799b3492d083346aeb5de5b8a1f4e7"
+  integrity sha512-nYHDMGxsOPxJb+xvbL8eH8CXKvwQeeAZ0u3H69q8plX36zPK7G3wnWDRgSj99SZp+5PSfBzKa3kRyFrcpxa+ng==
   dependencies:
     lit "^3.3.3"
 
@@ -1676,10 +1676,10 @@
   resolved "https://registry.yarnpkg.com/@types/estree/-/estree-1.0.8.tgz#958b91c991b1867ced318bedea0e215ee050726e"
   integrity sha512-dWHzHa2WqEXI/O1E9OjrocMTKJl2mSrEolh1Iomrv6U+JuNwaHXsXx9bLu5gG7BUWFIN0skIQJQ/L1rIex4X6w==
 
-"@types/ioredis-mock@8.2.8":
-  version "8.2.8"
-  resolved "https://registry.yarnpkg.com/@types/ioredis-mock/-/ioredis-mock-8.2.8.tgz#4cb77d20edd13d198493a30bd2d7a3c9e8cf3919"
-  integrity sha512-Nxr1CXk8NtGVzWQ8WoGCOyo+HARd4CFc/Nt2+ITt3WWLNlj1InW38SzZwOJNqzA38iplrpBFp6Ny4KjPfeI+bA==
+"@types/ioredis-mock@8.2.9":
+  version "8.2.9"
+  resolved "https://registry.yarnpkg.com/@types/ioredis-mock/-/ioredis-mock-8.2.9.tgz#88e880eaec524b8c30ce7b8ef0f5f8868f8e2243"
+  integrity sha512-gqhWZkRxoONL7y7km29eDHNP6QrQoR7VShNq0kYjhIkfyzzKoSZFVeuIccfN3Jw6HvY20Cc3KUguUCKxB/BZdQ==
 
 "@types/istanbul-lib-coverage@*", "@types/istanbul-lib-coverage@^2.0.1", "@types/istanbul-lib-coverage@^2.0.6":
   version "2.0.6"

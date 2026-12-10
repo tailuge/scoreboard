@@ -77,6 +77,37 @@ describe("/api/hiscore handler", () => {
     expect(addSpy).toHaveBeenCalled()
   })
 
+  it("should file a variant board from the query and store the body untouched", async () => {
+    // The game sends the variant in the query and keeps the plain rule type in
+    // the body, so the stored replay link stays valid for the game itself.
+    const body =
+      "?state=f~valid&v=1&score=42&ruletype=threecushion&practice=false"
+    const topTenSpy = jest
+      .spyOn(mockScoreTable.prototype, "topTen")
+      .mockResolvedValue([])
+    const addSpy = jest
+      .spyOn(mockScoreTable.prototype, "add")
+      .mockResolvedValue(1)
+
+    const url =
+      "https://localhost/api/hiscore?ruletype=threecushion:traditional&id=XYZ"
+    req = {
+      text: jest.fn().mockResolvedValue(body),
+      nextUrl: new URL(url),
+    } as unknown as NextRequest
+
+    await handler(req)
+
+    expect(Response.redirect).toHaveBeenCalledWith(leaderboardUrl)
+    expect(topTenSpy).toHaveBeenCalledWith("threecushion:traditional")
+    expect(addSpy).toHaveBeenCalledWith(
+      "threecushion:traditional",
+      expect.any(Number),
+      "XYZ",
+      body
+    )
+  })
+
   it("should not add a duplicate hiscore", async () => {
     const body = stateBody({ state: "f~valid", score: 150, v: 1 })
     const ruletype = "eightball"

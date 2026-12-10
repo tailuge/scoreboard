@@ -14,3 +14,19 @@ export const GAME_TYPES = [
 ] as const
 
 export type GameRuleType = (typeof GAME_TYPES)[number]["ruleType"]
+
+// Boards rendered on /leaderboard: the game types above plus the three cushion
+// variant, which is a scoreboard-only subcategory. It has hiscores but no elo,
+// presence or match results, so it must stay out of GAME_TYPES.
+export const LEADERBOARD_TABLES: { name: string; ruleType: string }[] =
+  GAME_TYPES.flatMap((game) =>
+    game.ruleType === "threecushion"
+      ? [
+          { name: game.name, ruleType: game.ruleType },
+          {
+            name: "Three Cushion (Traditional)",
+            ruleType: "threecushion:traditional",
+          },
+        ]
+      : [{ name: game.name, ruleType: game.ruleType }]
+  )

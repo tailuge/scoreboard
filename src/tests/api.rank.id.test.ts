@@ -61,6 +61,26 @@ describe("/api/rank/[id] handler", () => {
     expect(location).not.toContain("id=123")
   })
 
+  it("should resolve a variant board without leaking it to the game", async () => {
+    const getSpy = jest
+      .spyOn(mockScoreTable.prototype, "get")
+      .mockResolvedValue("https://some-url.com")
+
+    const url =
+      "https://localhost/api/rank/abc?ruletype=threecushion:traditional&id=abc"
+    req = {
+      method: "GET",
+      nextUrl: new URL(url),
+    } as unknown as NextRequest
+
+    const response = await handler(req)
+    const location = response.headers.get("Location")
+
+    expect(getSpy).toHaveBeenCalledWith("threecushion:traditional", "abc")
+    expect(response.status).toBe(302)
+    expect(location).not.toContain("traditional")
+  })
+
   it("should call like on PUT request", async () => {
     const likeSpy = jest
       .spyOn(mockScoreTable.prototype, "like")

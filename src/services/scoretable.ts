@@ -9,6 +9,14 @@ import { getUID } from "@/utils/uid"
 const DEFAULT_RETAIN_COUNT = 10
 const RETAIN_BY_RULE_TYPE: Record<string, number> = { sagu: 60 }
 
+// Subcategories that get a board of their own. The board is named by the
+// client, so this has to be an allowlist rather than a free-form suffix:
+// anything else would mint a fresh KV key on demand. A variant becomes part of
+// the key, `hiscore<ruletype>:<variant>`, and never reaches the game itself.
+export const BOARD_VARIANTS: Record<string, readonly string[]> = {
+  threecushion: ["traditional"],
+}
+
 // Scores drop off the leaderboard 7 days after they were submitted.
 const RETENTION_MS = 7 * 24 * 60 * 60 * 1000
 
@@ -22,11 +30,22 @@ export class ScoreTable {
     private readonly now = () => Date.now()
   ) {}
 
-  dbKey(ruletype) {
-    if (!isValidGameType(ruletype)) {
+  dbKey(ruletype: string) {
+    const parts = ruletype.split(":")
+    if (parts.length > 2) {
       throw new Error("Invalid ruletype")
     }
-    return `${this.prefix}${ruletype}`
+    const [base, variant] = parts
+    if (!isValidGameType(base)) {
+      throw new Error("Invalid ruletype")
+    }
+    if (variant === undefined) {
+      return `${this.prefix}${base}`
+    }
+    if (!BOARD_VARIANTS[base]?.includes(variant)) {
+      throw new Error("Invalid ruletype")
+    }
+    return `${this.prefix}${base}:${variant}`
   }
 
   // Rows without `at` were written before retention existed, so they expire.

@@ -55,6 +55,56 @@ describe("ScoreTable", () => {
     expect(await scoreTable.getById("nineball", item.id)).toBeUndefined()
   })
 
+  it("should give an allowlisted variant its own board", async () => {
+    const scoreTable = new ScoreTable(mockKv)
+    await scoreTable.add("threecushion", 100, "main", { some: "data" })
+    await scoreTable.add("threecushion:traditional", 100, "variant", {
+      some: "data",
+    })
+
+    expect(scoreTable.dbKey("threecushion")).toBe("hiscorethreecushion")
+    expect(scoreTable.dbKey("threecushion:traditional")).toBe(
+      "hiscorethreecushion:traditional"
+    )
+
+    const main = await scoreTable.topTen("threecushion")
+    const variant = await scoreTable.topTen("threecushion:traditional")
+    expect(main.map((row) => row.name)).toEqual(["main"])
+    expect(variant.map((row) => row.name)).toEqual(["variant"])
+
+    // An id belongs to exactly one board.
+    expect(
+      await scoreTable.getById("threecushion", variant[0].id)
+    ).toBeUndefined()
+
+    // Likes apply to the variant board only.
+    await scoreTable.like("threecushion:traditional", variant[0].id)
+    expect((await scoreTable.topTen("threecushion:traditional"))[0].likes).toBe(
+      1
+    )
+    expect((await scoreTable.topTen("threecushion"))[0].likes).toBe(0)
+
+    const multi = await scoreTable.topTenMulti([
+      "threecushion",
+      "threecushion:traditional",
+    ])
+    expect(multi["threecushion"]).toHaveLength(1)
+    expect(multi["threecushion:traditional"]).toHaveLength(1)
+  })
+
+  it("should reject variants that are not on the allowlist", async () => {
+    const scoreTable = new ScoreTable(mockKv)
+    for (const ruletype of [
+      "threecushion:junk",
+      "nineball:traditional",
+      "threecushion:",
+      "threecushion:traditional:extra",
+      ":traditional",
+    ]) {
+      expect(() => scoreTable.dbKey(ruletype)).toThrow("Invalid ruletype")
+    }
+  })
+
   it("should throw error for invalid ruletype", async () => {
     const scoreTable = new ScoreTable(mockKv)
     await expect(

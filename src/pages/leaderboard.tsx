@@ -2,7 +2,7 @@ import React from "react"
 import { Seo } from "@/components/Seo"
 import LeaderboardTable from "../components/LeaderboardTable"
 import { GroupBox } from "../components/GroupBox"
-import { GAME_TYPES } from "@/config"
+import { LEADERBOARD_TABLES } from "@/config"
 
 const LeaderboardPage: React.FC = () => {
   return (
@@ -25,7 +25,7 @@ const LeaderboardPage: React.FC = () => {
       </h1>
 
       <div className="flex flex-wrap justify-center gap-6 items-start max-w-7xl mx-auto">
-        {GAME_TYPES.map((game) => (
+        {LEADERBOARD_TABLES.map((game) => (
           <div
             key={game.ruleType}
             className="w-full md:w-[calc(50%-1rem)] lg:w-[calc(33.333%-1rem)] min-w-[320px]"
