@@ -1,0 +1,213 @@
+.page {
+  --line: rgb(255 255 255 / 10%);
+  --panel: #17191c;
+  --text: #d4d4d8;
+  --muted: #a1a1aa;
+  --faint: #71717a;
+  --bright: #f4f4f5;
+  --accent: #38bdf8;
+
+  min-height: 100vh;
+  padding: 1rem;
+  background: #101214;
+  color: var(--text);
+}
+
+@media (min-width: 768px) {
+  .page {
+    padding: 1.25rem 1.5rem;
+  }
+}
+
+.inner {
+  max-width: 72rem;
+  margin: 0 auto;
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.5rem 2rem;
+  margin-bottom: 0.75rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.title {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 200;
+  letter-spacing: -0.01em;
+  color: var(--bright);
+  overflow-wrap: anywhere;
+}
+
+.note {
+  margin: 0.25rem 0 0;
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+}
+
+.link {
+  font-size: 0.875rem;
+  color: var(--muted);
+  text-decoration: none;
+  text-underline-offset: 4px;
+}
+
+.link:hover {
+  color: var(--bright);
+  text-decoration: underline;
+}
+
+.link:focus-visible {
+  color: var(--bright);
+  outline: 2px solid rgb(56 189 248 / 60%);
+  outline-offset: 1px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.75rem;
+  align-items: start;
+}
+
+@media (min-width: 900px) {
+  .grid {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  }
+}
+
+.panel {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  background: var(--panel);
+}
+
+.panelTitle {
+  margin: 0;
+  padding: 0.5rem 1rem;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.9375rem;
+  font-weight: 200;
+  color: #e4e4e7;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.chartWrap {
+  padding: 0.75rem 0.75rem 0.25rem;
+}
+
+.chart {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.axisLabel {
+  fill: var(--faint);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.gridLine {
+  stroke: rgb(255 255 255 / 8%);
+}
+
+.area {
+  fill: rgb(56 189 248 / 12%);
+}
+
+.line {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.point {
+  fill: var(--panel);
+  stroke: var(--accent);
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+}
+
+/* The chart viewBox is 720 units wide, so labels need to grow to stay
+   legible once the panel is narrower than that. */
+@media (max-width: 640px) {
+  .axisLabel {
+    font-size: 18px;
+  }
+}
+
+/* Header plus ten 1.75rem rows; anything past that scrolls. */
+.tableWrap {
+  max-height: 19rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+
+.headRow th {
+  height: 1.5rem;
+  padding-block: 0;
+  font-size: 0.75rem;
+  font-weight: 400;
+  text-align: left;
+  color: var(--faint);
+}
+
+.row {
+  height: 1.75rem;
+}
+
+.row:nth-child(odd) {
+  background: rgb(255 255 255 / 3%);
+}
+
+.cell {
+  padding: 0;
+  vertical-align: middle;
+}
+
+.date {
+  padding-left: 1rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+}
+
+.rating {
+  width: 4.5rem;
+  padding-right: 1rem;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  color: var(--accent);
+}
+
+.empty {
+  margin: 0;
+  padding: 1rem;
+  font-size: 0.875rem;
+  color: var(--muted);
+}

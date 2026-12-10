@@ -1,8 +1,14 @@
 import React from "react"
 import type { GetServerSideProps } from "next"
 import Link from "next/link"
-import { GroupBox } from "@/components/GroupBox"
 import { GAME_TYPES } from "@/config"
+import styles from "./player.module.css"
+
+const LOBBY_URL = "https://billiards.tailuge.workers.dev/lobby"
+
+const CHART_WIDTH = 720
+const CHART_HEIGHT = 240
+const PADDING = { top: 16, right: 16, bottom: 28, left: 50 }
 
 type HistoryEntry = {
   date: string
@@ -40,121 +46,114 @@ export const getServerSideProps: GetServerSideProps = async ({
 }
 
 function EloGraph({ history }: { readonly history: readonly HistoryEntry[] }) {
+  const gradientId = React.useId()
+
   if (history.length < 2) {
     return (
-      <div className="h-64 flex items-center justify-center text-gray-500 italic">
+      <p className={styles.empty}>
         {history.length === 0
-          ? "No history data"
-          : "Need at least 2 days of data for a graph"}
-      </div>
+          ? "No rated games recorded yet. Finish a game to start the chart."
+          : "One rated game so far. The line appears after the next one."}
+      </p>
     )
   }
 
-  const padding = 40
-  const width = 800
-  const height = 400
-  const chartWidth = width - padding * 2
-  const chartHeight = height - padding * 2
+  const plotWidth = CHART_WIDTH - PADDING.left - PADDING.right
+  const plotHeight = CHART_HEIGHT - PADDING.top - PADDING.bottom
+  const baseline = PADDING.top + plotHeight
 
   const ratings = history.map((h) => h.rating)
-  const minRating = Math.min(...ratings) - 50
-  const maxRating = Math.max(...ratings) + 50
-  const range = maxRating - minRating
+  const lowest = Math.min(...ratings)
+  const highest = Math.max(...ratings)
+  const margin = Math.max(10, Math.round((highest - lowest) * 0.15))
+  const floor = lowest - margin
+  const ceiling = highest + margin
+  const span = ceiling - floor
 
-  const points = history
-    .map((h, i) => {
-      const x = padding + (i / (history.length - 1)) * chartWidth
-      const y =
-        padding + chartHeight - ((h.rating - minRating) / range) * chartHeight
-      return `${x},${y}`
-    })
+  const x = (index: number) =>
+    PADDING.left + (index / (history.length - 1)) * plotWidth
+  const y = (rating: number) =>
+    PADDING.top + plotHeight - ((rating - floor) / span) * plotHeight
+
+  const linePath = history
+    .map((h, i) => `${i === 0 ? "M" : "L"}${x(i)},${y(h.rating)}`)
     .join(" ")
+  const areaPath = `${linePath} L${x(history.length - 1)},${baseline} L${x(0)},${baseline} Z`
+
+  const labelEvery = Math.max(1, Math.ceil((history.length - 1) / 5))
+  const labelAnchor = (index: number) => {
+    if (index === 0) return "start"
+    if (index === history.length - 1) return "end"
+    return "middle"
+  }
 
   return (
-    <div className="w-full overflow-x-auto">
-      <svg
-        viewBox={`0 0 ${width} ${height}`}
-        className="w-full min-w-[600px] h-auto"
-      >
-        {/* Grid lines */}
-        {[0, 0.25, 0.5, 0.75, 1].map((p) => {
-          const y = padding + chartHeight - p * chartHeight
-          const val = Math.round(minRating + p * range)
-          return (
-            <React.Fragment key={p}>
-              <line
-                x1={padding}
-                y1={y}
-                x2={width - padding}
-                y2={y}
-                stroke="#374151"
-                strokeDasharray="4"
-              />
-              <text
-                x={padding - 5}
-                y={y + 4}
-                fill="#9CA3AF"
-                fontSize="12"
-                textAnchor="end"
-              >
-                {val}
-              </text>
-            </React.Fragment>
-          )
-        })}
+    <svg
+      className={styles.chart}
+      viewBox={`0 0 ${CHART_WIDTH} ${CHART_HEIGHT}`}
+      role="img"
+      aria-label={`Rating from ${ratings[0]} to ${ratings[ratings.length - 1]} over ${history.length} days`}
+    >
+      <defs>
+        <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#38bdf8" stopOpacity="0.18" />
+          <stop offset="100%" stopColor="#38bdf8" stopOpacity="0" />
+        </linearGradient>
+      </defs>
 
-        {/* Date labels */}
-        {history.map((h, i) => {
-          if (history.length > 10 && i % Math.ceil(history.length / 10) !== 0)
-            return null
-          const x = padding + (i / (history.length - 1)) * chartWidth
-          return (
+      {[0, 0.25, 0.5, 0.75, 1].map((step) => {
+        const lineY = PADDING.top + plotHeight - step * plotHeight
+        return (
+          <g key={step}>
+            <line
+              className={styles.gridLine}
+              x1={PADDING.left}
+              y1={lineY}
+              x2={CHART_WIDTH - PADDING.right}
+              y2={lineY}
+            />
             <text
-              key={h.date}
-              x={x}
-              y={height - padding + 20}
-              fill="#9CA3AF"
-              fontSize="10"
-              textAnchor="middle"
-              transform={`rotate(45, ${x}, ${height - padding + 20})`}
+              className={styles.axisLabel}
+              x={PADDING.left - 8}
+              y={lineY + 4}
+              textAnchor="end"
             >
-              {h.date.slice(5)}
+              {Math.round(floor + step * span)}
             </text>
-          )
-        })}
+          </g>
+        )
+      })}
 
-        {/* The line */}
-        <polyline
-          fill="none"
-          stroke="#60A5FA"
-          strokeWidth="3"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          points={points}
-        />
+      <path d={areaPath} fill={`url(#${gradientId})`} />
+      <path className={styles.line} d={linePath} />
 
-        {/* Data points */}
-        {history.map((h, i) => {
-          const x = padding + (i / (history.length - 1)) * chartWidth
-          const y =
-            padding +
-            chartHeight -
-            ((h.rating - minRating) / range) * chartHeight
-          return (
-            <circle
-              key={h.date}
-              cx={x}
-              cy={y}
-              r="4"
-              fill="#2563EB"
-              className="hover:r-6 transition-all cursor-pointer"
-            >
-              <title>{`${h.date}: ${h.rating}`}</title>
-            </circle>
-          )
-        })}
-      </svg>
-    </div>
+      {history.map((h, i) => (
+        <circle
+          key={h.date}
+          className={styles.point}
+          cx={x(i)}
+          cy={y(h.rating)}
+          r={3}
+        >
+          <title>{`${h.date}: ${h.rating}`}</title>
+        </circle>
+      ))}
+
+      {history.map((h, i) => {
+        if (i % labelEvery !== 0 && i !== history.length - 1) return null
+        return (
+          <text
+            key={h.date}
+            className={styles.axisLabel}
+            x={x(i)}
+            y={CHART_HEIGHT - 8}
+            textAnchor={labelAnchor(i)}
+          >
+            {h.date.slice(5)}
+          </text>
+        )
+      })}
+    </svg>
   )
 }
 
@@ -164,74 +163,73 @@ export default function PlayerPage({
   history,
 }: PlayerPageProps) {
   const gameName =
-    GAME_TYPES.find((g) => g.ruleType === ruleType)?.name || ruleType
+    GAME_TYPES.find((g) => g.ruleType === ruleType)?.name ?? ruleType
 
   return (
-    <div className="min-h-screen bg-gray-900 p-4 md:p-8 font-sans text-gray-100">
-      <div className="max-w-4xl mx-auto">
-        <h1 className="text-4xl font-light text-center mb-2 text-gray-200 tracking-wider">
-          {name}
-        </h1>
-        <p className="text-center text-gray-400 text-sm mb-8">
-          ELO History for {gameName}
-        </p>
+    <div className={styles.page}>
+      <div className={styles.inner}>
+        <header className={styles.header}>
+          <div>
+            <h1 className={styles.title}>{name}</h1>
+            <p className={styles.note}>ELO history in {gameName}.</p>
+          </div>
+          <nav className={styles.actions} aria-label="ELO navigation">
+            <Link href="/elo" className={styles.link}>
+              All ratings
+            </Link>
+            <a href={LOBBY_URL} className={styles.link}>
+              Back to lobby
+            </a>
+          </nav>
+        </header>
 
-        <GroupBox title="Rating Over Time">
-          <EloGraph history={history} />
-        </GroupBox>
+        <div className={styles.grid}>
+          <section className={styles.panel}>
+            <h2 className={styles.panelTitle}>Rating over time</h2>
+            <div className={styles.chartWrap}>
+              <EloGraph history={history} />
+            </div>
+          </section>
 
-        <div className="mt-8">
-          <GroupBox title="History Data">
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="text-gray-400 border-b border-gray-700 text-left">
-                  <th className="py-2">Date</th>
-                  <th className="py-2 text-right">Rating</th>
-                </tr>
-              </thead>
-              <tbody>
-                {[...history].reverse().map((h) => (
-                  <tr key={h.date} className="border-b border-gray-800">
-                    <td className="py-2 text-gray-300">{h.date}</td>
-                    <td className="py-2 text-right font-mono text-blue-400">
-                      {h.rating}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </GroupBox>
-        </div>
-
-        <div className="flex justify-center gap-4 mt-8">
-          <Link
-            href="/elo"
-            className="inline-block px-4 py-1 text-gray-200 no-underline rounded-lg transition-colors hover:text-white"
-            style={{
-              color: "rgba(220, 230, 255, 0.9)",
-              backdropFilter: "blur(10px) saturate(100%)",
-              WebkitBackdropFilter: "blur(40px) saturate(200%)",
-              background: "rgba(7, 27, 7, 0.724)",
-              border: "1px solid rgba(255, 255, 255, 0.15)",
-              boxShadow: "0 8px 32px rgba(0, 0, 0, 0.6)",
-            }}
-          >
-            Back to ELO
-          </Link>
-          <a
-            href="https://billiards.tailuge.workers.dev/lobby"
-            className="inline-block px-4 py-1 text-gray-200 no-underline rounded-lg transition-colors hover:text-white"
-            style={{
-              color: "rgba(220, 230, 255, 0.9)",
-              backdropFilter: "blur(10px) saturate(100%)",
-              WebkitBackdropFilter: "blur(40px) saturate(200%)",
-              background: "rgba(7, 27, 7, 0.724)",
-              border: "1px solid rgba(255, 255, 255, 0.15)",
-              boxShadow: "0 8px 32px rgba(0, 0, 0, 0.6)",
-            }}
-          >
-            Back to Lobby
-          </a>
+          <section className={styles.panel}>
+            <h2 className={styles.panelTitle}>Recorded ratings</h2>
+            {history.length === 0 ? (
+              <p className={styles.empty}>No rated games recorded yet.</p>
+            ) : (
+              <div className={styles.tableWrap}>
+                <table className={styles.table}>
+                  <thead>
+                    <tr className={styles.headRow}>
+                      <th
+                        scope="col"
+                        className={`${styles.cell} ${styles.date}`}
+                      >
+                        Date
+                      </th>
+                      <th
+                        scope="col"
+                        className={`${styles.cell} ${styles.rating}`}
+                      >
+                        Rating
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {[...history].reverse().map((entry) => (
+                      <tr key={entry.date} className={styles.row}>
+                        <td className={`${styles.cell} ${styles.date}`}>
+                          {entry.date}
+                        </td>
+                        <td className={`${styles.cell} ${styles.rating}`}>
+                          {entry.rating}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </section>
         </div>
       </div>
     </div>

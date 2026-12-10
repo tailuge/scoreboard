@@ -157,19 +157,6 @@ body {
   color: var(--color-green-accent);
 }
 
-.groupbox-title {
-  z-index: 10;
-  padding: 1px 10px;
-  color: rgba(220, 230, 255, 0.9);
-  backdrop-filter: blur(10px) saturate(100%);
-  -webkit-backdrop-filter: blur(40px) saturate(200%);
-  background: rgba(7, 27, 7, 0.724);
-  border: 1px solid rgba(255, 255, 255, 0.15);
-  border-radius: 6px;
-  transform: translate(-50%, -50%);
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6);
-}
-
 .user-pill-icon {
   width: 0.25rem;
   height: 0.875rem;
@@ -183,16 +170,6 @@ body {
   box-shadow:
     0 8px 32px rgba(0, 0, 0, 0.8),
     0 0 15px var(--color-green-glow);
-}
-
-/* GroupBox Border */
-.groupbox-border {
-  position: absolute;
-  inset: 0;
-  border-radius: 0.5rem;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  pointer-events: none;
-  z-index: 1;
 }
 
 /* Online Users Popover Border */

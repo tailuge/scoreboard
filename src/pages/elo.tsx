@@ -1,12 +1,17 @@
 import React from "react"
 import type { GetServerSideProps } from "next"
 import Link from "next/link"
-import { GroupBox } from "@/components/GroupBox"
-import { GAME_TYPES } from "@/config"
-import type { PlayerEntry } from "@/services/PlayerRatingStore"
-
 import { kv } from "@vercel/kv"
-import { PlayerRatingStore } from "@/services/PlayerRatingStore"
+import { Seo } from "@/components/Seo"
+import { GAME_TYPES } from "@/config"
+import {
+  PlayerRatingStore,
+  type PlayerEntry,
+} from "@/services/PlayerRatingStore"
+import styles from "./elo.module.css"
+
+const LOBBY_URL = "https://billiards.tailuge.workers.dev/lobby"
+const TOP_PLAYERS = 20
 
 type GameElo = {
   name: string
@@ -17,110 +22,129 @@ type GameElo = {
 export const getServerSideProps: GetServerSideProps = async () => {
   const store = new PlayerRatingStore(kv)
   const ruleTypes = GAME_TYPES.map((g) => g.ruleType)
-  const batchResults = await store.getTopNBatch(
-    ruleTypes as unknown as string[],
-    20
-  )
+  const batchResults = await store.getTopNBatch(ruleTypes, TOP_PLAYERS)
 
-  const results = GAME_TYPES.map((g) => {
-    const players = batchResults[g.ruleType] ?? []
-    const sortedPlayers = [...players].sort(
-      (a, b) => b.conservativeRating - a.conservativeRating
-    )
-    return { name: g.name, ruleType: g.ruleType, players: sortedPlayers }
-  })
+  // getTopNBatch already ranks each board by conservative rating
+  const games = GAME_TYPES.map((g) => ({
+    name: g.name,
+    ruleType: g.ruleType,
+    players: batchResults[g.ruleType] ?? [],
+  }))
 
-  return { props: { games: results } }
+  return { props: { games } }
 }
 
 export default function EloPage({ games }: { games: GameElo[] }) {
   return (
-    <div className="min-h-screen bg-gray-900 p-4 md:p-8 font-sans text-gray-100">
-      <h1 className="text-4xl font-light text-center mb-2 text-gray-200 tracking-wider">
-        ELO Ratings
-      </h1>
-      <p className="text-center text-gray-400 text-sm mb-8">
-        Glicko-2 · Score = rating − 2×RD
-      </p>
+    <div className={styles.page}>
+      <Seo
+        title="Billiards ELO Ratings - Snooker, 8-Ball, 9-Ball, Three Cushion"
+        description="Glicko-2 ELO ratings for free open source billiards. Top rated players in Snooker, 8-Ball, 9-Ball, Three Cushion, Sagu and Libre."
+        keywords="billiards, elo, ratings, glicko, snooker, 8-ball, 9-ball, carom, three-cushion"
+        canonical="https://scoreboard-tailuge.vercel.app/elo"
+        ogUrl="https://scoreboard-tailuge.vercel.app/elo"
+      />
 
-      <div className="flex flex-wrap justify-center gap-6 items-start max-w-7xl mx-auto">
-        {games.map((g) => (
-          <div
-            key={g.ruleType}
-            className="w-full md:w-[calc(50%-1rem)] lg:w-[calc(33.333%-1rem)] min-w-[320px]"
-          >
-            <GroupBox title={g.name}>
-              {g.players.length === 0 ? (
-                <p className="text-gray-500 text-sm py-4 text-center">
-                  No data yet
+      <div className={styles.inner}>
+        <header className={styles.header}>
+          <div>
+            <h1 className={styles.title}>ELO ratings</h1>
+            <p className={styles.note}>
+              Glicko-2. Score is rating minus twice the rating deviation.
+            </p>
+          </div>
+          <a className={styles.lobbyLink} href={LOBBY_URL}>
+            Back to lobby
+          </a>
+        </header>
+
+        <div className={styles.grid}>
+          {games.map((game) => (
+            <section key={game.ruleType} className={styles.panel}>
+              <h2 className={styles.panelTitle} title={game.name}>
+                {game.name}
+              </h2>
+              {game.players.length === 0 ? (
+                <p className={styles.empty}>
+                  No rated games yet. Finish a game to appear here.
                 </p>
               ) : (
-                <table className="w-full text-sm">
-                  <thead>
-                    <tr className="text-gray-400 border-b border-gray-700">
-                      <th className="text-left py-1 w-6">#</th>
-                      <th className="text-left py-1">Player</th>
-                      <th className="text-right py-1">Rating</th>
-                      <th className="text-right py-1">w/l</th>
-                      <th className="text-right py-1">Games</th>
-                      <th className="text-right py-1">Score</th>
-                      <th className="text-right py-1">RD</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {g.players.map((p, i) => (
-                      <tr key={p.name} className="border-b border-gray-800">
-                        <td className="py-1 text-gray-500">{i + 1}</td>
-                        <td className="py-1 truncate max-w-[120px]">
-                          <Link
-                            href={`/player/${encodeURIComponent(p.name)}?ruleType=${g.ruleType}`}
-                            className="hover:text-blue-400 transition-colors"
-                          >
-                            {p.name}
-                          </Link>
-                        </td>
-                        <td className="py-1 text-right font-mono">
-                          {p.rating}
-                        </td>
-                        <td className="py-1 text-right whitespace-nowrap">
-                          <span className="text-green-400">{p.wins}</span>
-                          <span className="text-gray-500 mx-0.5">/</span>
-                          <span className="text-red-400">{p.losses}</span>
-                        </td>
-                        <td className="py-1 text-right text-gray-300">
-                          {p.gamesPlayed}
-                        </td>
-                        <td className="py-1 text-right font-mono text-yellow-400">
-                          {p.conservativeRating}
-                        </td>
-                        <td className="py-1 text-right font-mono text-gray-400">
-                          {p.rd}
-                        </td>
+                <div className={styles.tableWrap}>
+                  <table className={styles.table}>
+                    <thead>
+                      <tr className={styles.headRow}>
+                        <th
+                          scope="col"
+                          className={`${styles.cell} ${styles.rank}`}
+                        >
+                          #
+                        </th>
+                        <th scope="col" className={styles.cell}>
+                          Player
+                        </th>
+                        <th
+                          scope="col"
+                          className={`${styles.cell} ${styles.num}`}
+                        >
+                          Rating
+                        </th>
+                        <th
+                          scope="col"
+                          className={`${styles.cell} ${styles.record}`}
+                        >
+                          w/l
+                        </th>
+                        <th
+                          scope="col"
+                          className={`${styles.cell} ${styles.score}`}
+                        >
+                          Score
+                        </th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
+                    </thead>
+                    <tbody>
+                      {game.players.map((player, index) => (
+                        <tr key={player.name} className={styles.row}>
+                          <td className={`${styles.cell} ${styles.rank}`}>
+                            <span className={styles.rankNumber}>
+                              {index + 1}
+                            </span>
+                          </td>
+                          <td className={`${styles.cell} ${styles.name}`}>
+                            <Link
+                              href={`/player/${encodeURIComponent(player.name)}?ruleType=${game.ruleType}`}
+                              className={styles.nameLink}
+                              title={player.name}
+                            >
+                              {player.name}
+                            </Link>
+                          </td>
+                          <td
+                            className={`${styles.cell} ${styles.num}`}
+                            title={`Rating deviation ±${player.rd}`}
+                          >
+                            {player.rating}
+                            <span className={styles.rd}>±{player.rd}</span>
+                          </td>
+                          <td className={`${styles.cell} ${styles.record}`}>
+                            <span className={styles.wins}>{player.wins}</span>
+                            <span className={styles.sep}>/</span>
+                            <span className={styles.losses}>
+                              {player.losses}
+                            </span>
+                          </td>
+                          <td className={`${styles.cell} ${styles.score}`}>
+                            {player.conservativeRating}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
               )}
-            </GroupBox>
-          </div>
-        ))}
-      </div>
-
-      <div className="flex justify-center mt-8">
-        <a
-          href="https://billiards.tailuge.workers.dev/lobby"
-          className="inline-block px-4 py-1 text-gray-200 no-underline rounded-lg transition-colors hover:text-white"
-          style={{
-            color: "rgba(220, 230, 255, 0.9)",
-            backdropFilter: "blur(10px) saturate(100%)",
-            WebkitBackdropFilter: "blur(40px) saturate(200%)",
-            background: "rgba(7, 27, 7, 0.724)",
-            border: "1px solid rgba(255, 255, 255, 0.15)",
-            boxShadow: "0 8px 32px rgba(0, 0, 0, 0.6)",
-          }}
-        >
-          Back to Lobby
-        </a>
+            </section>
+          ))}
+        </div>
       </div>
     </div>
   )

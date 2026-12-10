@@ -1,0 +1,235 @@
+.page {
+  --line: rgb(255 255 255 / 10%);
+  --panel: #17191c;
+  --text: #d4d4d8;
+  --muted: #a1a1aa;
+  --faint: #71717a;
+  --bright: #f4f4f5;
+  --accent: #38bdf8;
+
+  min-height: 100vh;
+  padding: 1rem;
+  background: #101214;
+  color: var(--text);
+}
+
+@media (min-width: 768px) {
+  .page {
+    padding: 1.25rem 1.5rem;
+  }
+}
+
+.inner {
+  max-width: 72rem;
+  margin: 0 auto;
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.5rem 2rem;
+  margin-bottom: 0.75rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.title {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 200;
+  letter-spacing: -0.01em;
+  color: var(--bright);
+}
+
+.note {
+  margin: 0.25rem 0 0;
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+
+.lobbyLink {
+  font-size: 0.875rem;
+  color: var(--muted);
+  text-decoration: none;
+  text-underline-offset: 4px;
+}
+
+.lobbyLink:hover {
+  color: var(--bright);
+  text-decoration: underline;
+}
+
+.lobbyLink:focus-visible {
+  color: var(--bright);
+  outline: 2px solid rgb(56 189 248 / 60%);
+  outline-offset: 1px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.75rem;
+  align-items: start;
+}
+
+@media (min-width: 640px) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1280px) {
+  .grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.panel {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  background: var(--panel);
+}
+
+.panelTitle {
+  margin: 0;
+  padding: 0.5rem 1rem;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.9375rem;
+  font-weight: 200;
+  color: #e4e4e7;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Header plus ten 1.75rem rows; anything past that scrolls. */
+.tableWrap {
+  max-height: 19rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+
+.headRow th {
+  height: 1.5rem;
+  padding-block: 0;
+  font-size: 0.75rem;
+  font-weight: 400;
+  text-align: left;
+  color: var(--faint);
+}
+
+.row {
+  height: 1.75rem;
+}
+
+.row:nth-child(odd) {
+  background: rgb(255 255 255 / 3%);
+}
+
+.row:hover {
+  background: rgb(255 255 255 / 6%);
+}
+
+.cell {
+  padding: 0;
+  vertical-align: middle;
+}
+
+.rank {
+  width: 2.25rem;
+  padding-left: 0.75rem;
+  text-align: left;
+}
+
+.rankNumber {
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--faint);
+}
+
+.name {
+  padding-right: 0.5rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.nameLink {
+  color: var(--text);
+  text-decoration: none;
+}
+
+.nameLink:hover {
+  color: var(--bright);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.nameLink:focus-visible {
+  outline: 2px solid rgb(56 189 248 / 60%);
+  outline-offset: 1px;
+}
+
+.num {
+  width: 4.5rem;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  color: #e4e4e7;
+}
+
+.rd {
+  margin-left: 0.2rem;
+  font-size: 0.75rem;
+  color: var(--faint);
+}
+
+.record {
+  width: 3rem;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.wins {
+  color: #4ade80;
+}
+
+.losses {
+  color: #f87171;
+}
+
+.sep {
+  color: var(--faint);
+}
+
+.score {
+  width: 3.25rem;
+  padding-right: 0.75rem;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  color: var(--accent);
+}
+
+.empty {
+  margin: 0;
+  padding: 1rem;
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+
+@media (max-width: 380px) {
+  .record {
+    display: none;
+  }
+}
