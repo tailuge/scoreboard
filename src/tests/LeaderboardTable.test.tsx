@@ -104,6 +104,10 @@ describe("LeaderboardTable", () => {
     render(<LeaderboardTable ruleType="snooker" />)
     await waitFor(() => screen.getByText("Player 1"))
 
+    // Four players + six placeholders fill the ten-row scroll viewport
+    const tableBody = screen.getByRole("rowgroup")
+    expect(tableBody.querySelectorAll("tr")).toHaveLength(10)
+
     // Default index > 2 should not have trophy
     const player4Text = screen.queryByText("Player 4")
     if (!player4Text) throw new Error("Player 4 text not found")

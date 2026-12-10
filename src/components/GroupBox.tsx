@@ -17,6 +17,15 @@ export function GroupBox({
   rightBadge,
   leftBadge,
 }: GroupBoxProps) {
+  let titleNode: React.ReactNode = title
+  if (title && titleHref) {
+    titleNode = (
+      <Link href={titleHref} className="no-underline">
+        {title}
+      </Link>
+    )
+  }
+
   return (
     <div className="relative w-full rounded-lg pt-8 pb-2 px-6 shadow-[0_30px_60px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.15),inset_0_-1px_0_rgba(0,0,0,0.05)] transition-all duration-500">
       <div className="absolute inset-0 rounded-lg bg-white/5 backdrop-blur-sm pointer-events-none" />
@@ -25,13 +34,7 @@ export function GroupBox({
 
       {title ? (
         <h2 className="groupbox-title absolute top-0 left-1/2 px-4 py-1">
-          {titleHref ? (
-            <Link href={titleHref} className="no-underline">
-              {title}
-            </Link>
-          ) : (
-            title
-          )}
+          {titleNode}
         </h2>
       ) : null}
 

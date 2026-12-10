@@ -2,14 +2,15 @@ import type { NextRequest } from "next/server"
 import { kv } from "@vercel/kv"
 import { ScoreTable } from "@/services/scoretable"
 import { corsResponse, CORS_HEADERS } from "@/utils/cors"
+import { nodeApiHandler } from "@/utils/nodeApiHandler"
 
-export const config = {
-  runtime: "edge",
-}
+export const config = { api: { bodyParser: false } }
 
 const scoretable = new ScoreTable(kv)
 
-export default async function handler(request: NextRequest) {
+export default nodeApiHandler(handler)
+
+async function handler(request: NextRequest) {
   const searchParams = request.nextUrl.searchParams
   const ruletype = searchParams.get("ruletype")
   const id = searchParams.get("id")

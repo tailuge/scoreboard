@@ -5,15 +5,16 @@ import { PlayerRatingStore } from "@/services/PlayerRatingStore"
 import { updateMatchRatings } from "@/services/RatingService"
 import { getUID } from "@/utils/uid"
 import { isValidGameType } from "@/utils/gameTypes"
+import { nodeApiHandler } from "@/utils/nodeApiHandler"
 
-export const config = {
-  runtime: "edge",
-}
+export const config = { api: { bodyParser: false } }
 
 const matchResultService = new MatchResultService(kv)
 const playerRatingStore = new PlayerRatingStore(kv)
 
-export default async function handler(request: NextRequest) {
+export default nodeApiHandler(handler)
+
+async function handler(request: NextRequest) {
   const { method } = request
 
   switch (method) {

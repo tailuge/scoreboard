@@ -1,0 +1,119 @@
+/* Ten 2rem rows fill the viewport; anything past that scrolls. The scrollbar
+   itself is hidden globally in globals.css. */
+.viewport {
+  max-height: 20rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+
+.row {
+  height: 2rem;
+}
+
+.row:nth-child(odd) {
+  background: rgb(255 255 255 / 3%);
+}
+
+.clickable {
+  cursor: pointer;
+  transition: background-color 120ms ease;
+}
+
+.clickable:hover {
+  background: rgb(255 255 255 / 6%);
+}
+
+.cell {
+  height: 2rem;
+  padding: 0;
+  vertical-align: middle;
+}
+
+.rank {
+  width: 2.75rem;
+  padding-left: 0.75rem;
+  text-align: left;
+}
+
+.rankIcon {
+  font-size: 1rem;
+  line-height: 1;
+}
+
+.rankNumber {
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  color: #71717a;
+}
+
+.name {
+  padding-right: 0.5rem;
+  color: #d4d4d8;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.score {
+  width: 3.5rem;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  color: #f4f4f5;
+}
+
+.replay {
+  width: 4rem;
+  text-align: right;
+  font-size: 0.75rem;
+}
+
+.replayLink {
+  color: #71717a;
+  text-decoration: none;
+  text-underline-offset: 2px;
+}
+
+.replayLink:hover {
+  color: #d4d4d8;
+  text-decoration: underline;
+}
+
+.like {
+  width: 4rem;
+  padding-right: 0.75rem;
+  text-align: right;
+}
+
+.likeButton {
+  padding: 0;
+  border: 0;
+  border-radius: 0.25rem;
+  background: none;
+  color: #a1a1aa;
+  font: inherit;
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+
+.likeButton:hover {
+  color: #e4e4e7;
+}
+
+.replayLink:focus-visible,
+.likeButton:focus-visible {
+  outline: 2px solid rgb(56 189 248 / 60%);
+  outline-offset: 1px;
+}
+
+@media (max-width: 380px) {
+  .replay {
+    display: none;
+  }
+}

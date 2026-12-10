@@ -16,7 +16,7 @@ if (globalThis.window !== undefined) {
 
 export default function App({ Component, pageProps }: AppProps) {
   return (
-    <main className={`${exo.variable} ${exo.className} font-sans`}>
+    <main className={`${exo.variable} ${exo.className}`}>
       <Component {...pageProps} />
     </main>
   )

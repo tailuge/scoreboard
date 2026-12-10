@@ -2,10 +2,9 @@ import type { NextRequest } from "next/server"
 import { kv } from "@vercel/kv"
 import { corsJson } from "@/utils/cors"
 import type { ClientLog, SessionEntry } from "@/types/client-log"
+import { nodeApiHandler } from "@/utils/nodeApiHandler"
 
-export const config = {
-  runtime: "edge",
-}
+export const config = { api: { bodyParser: false } }
 
 const LOGS_KEY = "logs:collection"
 const MAX_SESSIONS = 50
@@ -125,7 +124,9 @@ async function handlePost(req: NextRequest) {
   }
 }
 
-export default async function handler(req: NextRequest) {
+export default nodeApiHandler(handler)
+
+async function handler(req: NextRequest) {
   if (req.method === "POST") {
     return handlePost(req)
   }

@@ -1,12 +1,13 @@
 import { NextRequest } from "next/server"
 import { UsageService } from "@/services/usageservice"
 import { corsResponse, corsJson } from "@/utils/cors"
+import { nodeApiHandler } from "@/utils/nodeApiHandler"
 
-export const config = {
-  runtime: "edge",
-}
+export const config = { api: { bodyParser: false } }
 
-export default async function handler(request: NextRequest) {
+export default nodeApiHandler(handler)
+
+async function handler(request: NextRequest) {
   const searchParams = request.nextUrl.searchParams
   const metric = searchParams.get("metric")
 

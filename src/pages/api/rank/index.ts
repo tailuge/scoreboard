@@ -3,14 +3,15 @@ import { kv } from "@vercel/kv"
 import { ScoreTable } from "@/services/scoretable"
 import { corsResponse } from "@/utils/cors"
 import { VALID_RULE_TYPES } from "@/utils/gameTypes"
+import { nodeApiHandler } from "@/utils/nodeApiHandler"
 
-export const config = {
-  runtime: "edge",
-}
+export const config = { api: { bodyParser: false } }
 
 const scoretable = new ScoreTable(kv)
 
-export default async function handler(request: NextRequest) {
+export default nodeApiHandler(handler)
+
+async function handler(request: NextRequest) {
   const url = request.nextUrl
   const ruletype = url.searchParams.get("ruletype")
 

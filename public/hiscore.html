@@ -8,234 +8,367 @@
       name="description"
       content="Upload your new free open source billiards high score and share your replay."
     />
+    <meta name="theme-color" content="#101214" />
     <title>New high score - Free Open Source Billiards</title>
     <link rel="icon" type="image/png" href="golden-cup.png" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Exo:wght@400;700&display=swap"
-      rel="stylesheet"
-    />
     <style>
-      * {
-        margin: 0;
-        padding: 0;
+      /* Same files the game pages load, so the two pages share one typeface. */
+      @font-face {
+        font-family: Exo;
+        font-style: normal;
+        font-weight: 200;
+        font-display: swap;
+        src: url("https://fonts.gstatic.com/s/exo/v25/4UaZrEtFpBI4f1ZSIK9d4LjJ4tM3CwM.ttf")
+          format("truetype");
+      }
+
+      @font-face {
+        font-family: Exo;
+        font-style: normal;
+        font-weight: 600;
+        font-display: swap;
+        src: url("https://fonts.gstatic.com/s/exo/v25/4UaZrEtFpBI4f1ZSIK9d4LjJ4o0wCwM.ttf")
+          format("truetype");
+      }
+
+      :root {
+        --page: #101214;
+        --frame: #17191c;
+        --rule: rgb(255 255 255 / 10%);
+        --ink: #f4f4f5;
+        --muted: #a1a1aa;
+        --faint: #8a8a93;
+        --baize: #2ec27e;
+        --alert: #e0556b;
+        --focus: rgb(56 189 248 / 60%);
+      }
+
+      *,
+      *::before,
+      *::after {
         box-sizing: border-box;
       }
 
       body {
-        font-family: "Exo", -apple-system, BlinkMacSystemFont, "Segoe UI",
-          Roboto, Arial, sans-serif;
-        background: linear-gradient(135deg, #4c4c4c, #000000);
-        color: #333;
+        margin: 0;
+        background: var(--page);
+        color: var(--ink);
+        font-family: "Exo", system-ui, sans-serif;
+        font-weight: 200;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      .page {
         display: flex;
-        justify-content: center;
-        align-items: center;
+        flex-direction: column;
         min-height: 100vh;
-        padding: 2px;
+        max-width: 46rem;
+        margin: 0 auto;
+        padding: 1.25rem 1rem 1.5rem;
       }
 
-      .container {
-        background: #ffffff;
-        border-radius: 10px;
-        width: 98%;
-        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
-        overflow: hidden;
-        padding: 2px;
-      }
-
-      header {
-        background: linear-gradient(135deg, #004d40, #00796b);
-        color: #fff;
-        padding: 16px;
-        text-align: center;
-        border-radius: 8px 8px 0 0;
-        box-shadow: inset 0 -4px 10px rgba(0, 0, 0, 0.2);
-        transition: background 1.3s ease;
-      }
-
-      header:hover {
-        background: linear-gradient(135deg, #00796b, #004d40);
-      }
-
-      header h1 {
-        font-size: 1.5rem;
-      }
-
-      main {
-        padding: 8px;
-        background-color: darkseagreen;
-      }
-
-      main h2 {
-        font-size: 1.3rem;
-        margin-bottom: 10px;
-        color: #004d40;
-      }
-
-      main p {
-        margin-bottom: 15px;
-        line-height: 1.5;
-      }
-
-      /* Iframe Container */
-      .iframe-container {
-        position: relative;
-        width: 100%;
-        aspect-ratio: 16 / 12;
-        max-height: 600px;
-        margin-bottom: 20px;
-        border-radius: 8px;
-        overflow: hidden;
-        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
-      }
-
-      .iframe-container iframe {
-        width: 100%;
-        height: 100%;
-        border: none;
-      }
-
-      /* Input and Button Group */
-      .input-group {
+      .head {
         display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 10px;
-        margin-bottom: 20px;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 1rem;
+        padding-bottom: 0.875rem;
+        border-bottom: 1px solid var(--rule);
       }
 
-      .input-group input {
-        width: 60px;
-        height: 42px;
-        font-family: "Exo", -apple-system, BlinkMacSystemFont, "Segoe UI",
-          Roboto, Arial, sans-serif;
-        font-size: 1.2rem;
-        font-weight: bold;
-        text-align: center;
-        border: 2px solid #ccc;
-        border-radius: 6px;
-        outline: none;
-        transition:
-          border-color 0.3s ease,
-          box-shadow 0.3s ease;
+      .head h1 {
+        margin: 0;
+        font-size: 1.0625rem;
+        font-weight: 200;
+        letter-spacing: 0.015em;
       }
 
-      .input-group input:focus {
-        border-color: #004d40;
-        box-shadow: 0 0 5px rgba(0, 77, 64, 0.3);
+      .link,
+      .form button {
+        font-family: inherit;
       }
 
-      .input-group button {
-        height: 42px;
-        padding: 0 15px;
-        font-family: "Exo", -apple-system, BlinkMacSystemFont, "Segoe UI",
-          Roboto, Arial, sans-serif;
-        font-size: 1rem;
-        font-weight: bold;
-        color: #fff;
-        background: #004d40;
-        border: none;
-        border-radius: 6px;
-        cursor: pointer;
-        transition:
-          background 0.3s ease,
-          transform 0.1s ease;
-        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.15);
-      }
-
-      .input-group button:hover {
-        background: #00796b;
-      }
-
-      .input-group button:active {
-        transform: scale(0.98);
-      }
-
-      .input-group .back-btn {
-        background: #6c757d;
-      }
-
-      .input-group .back-btn:hover {
-        background: #5a6268;
-      }
-
-      /* Footer */
-      footer {
-        background: #ececec;
-        padding: 16px;
-        text-align: center;
-        font-size: 0.9rem;
-        border-radius: 0 0 8px 8px;
-      }
-
-      footer a {
-        color: #004d40;
+      .link {
+        color: var(--muted);
+        font-size: 0.875rem;
         text-decoration: none;
-        font-weight: bold;
-        margin: 0 10px;
+        text-underline-offset: 4px;
       }
 
-      footer a:hover {
+      .link:hover {
+        color: var(--ink);
         text-decoration: underline;
       }
 
-      /* Responsive Tweaks */
-      @media (max-width: 600px) {
-        header h1 {
-          font-size: 1.3rem;
+      .link:focus-visible {
+        color: var(--ink);
+        outline: 2px solid var(--focus);
+        outline-offset: 2px;
+      }
+
+      .replay {
+        margin-top: 1.25rem;
+        overflow: hidden;
+        aspect-ratio: 4 / 3;
+        border: 1px solid var(--rule);
+        border-radius: 0.5rem;
+        background: #000;
+      }
+
+      .replay iframe {
+        display: block;
+        width: 100%;
+        height: 100%;
+        border: 0;
+      }
+
+      .sign {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 1.25rem 2rem;
+        margin-top: 1.5rem;
+        padding-top: 1.5rem;
+        border-top: 1px solid var(--rule);
+      }
+
+      .scoreLine {
+        display: flex;
+        align-items: baseline;
+        gap: 0.5rem;
+        margin: 0;
+      }
+
+      .score {
+        font-size: clamp(2.75rem, 11vw, 4rem);
+        font-weight: 200;
+        line-height: 0.9;
+        letter-spacing: -0.02em;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .unit {
+        font-size: 0.875rem;
+        color: var(--muted);
+      }
+
+      .board {
+        margin: 0.5rem 0 0;
+        font-size: 0.875rem;
+        color: var(--muted);
+      }
+
+      .form {
+        display: flex;
+        align-items: flex-end;
+        gap: 0.75rem;
+      }
+
+      .form input {
+        width: 4.5rem;
+        padding: 0.25rem 0 0.375rem 0.25em;
+        border: 0;
+        border-bottom: 1px solid rgb(255 255 255 / 30%);
+        border-radius: 0;
+        background: none;
+        color: var(--ink);
+        font-family: inherit;
+        font-size: 1.375rem;
+        font-weight: 200;
+        letter-spacing: 0.25em;
+        text-align: center;
+        text-transform: uppercase;
+        caret-color: var(--baize);
+      }
+
+      .form input::placeholder {
+        color: rgb(244 244 245 / 25%);
+      }
+
+      .form input:hover {
+        border-bottom-color: rgb(255 255 255 / 45%);
+      }
+
+      /* The caret and a 2px baize rule mark the active field; links and the
+         button keep the scoreboard's cyan ring. */
+      .form input:focus-visible {
+        border-bottom-color: var(--baize);
+        outline: none;
+        box-shadow: inset 0 -2px 0 var(--baize);
+      }
+
+      .form button {
+        flex: 0 0 auto;
+        padding: 0.5rem 1rem;
+        border: 1px solid rgb(255 255 255 / 22%);
+        border-radius: 0.375rem;
+        background: none;
+        color: var(--ink);
+        font-size: 0.9375rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition:
+          border-color 120ms ease,
+          background-color 120ms ease;
+      }
+
+      .form button:hover:not(:disabled) {
+        border-color: rgb(255 255 255 / 45%);
+        background: rgb(255 255 255 / 6%);
+      }
+
+      .form button:active:not(:disabled) {
+        background: rgb(255 255 255 / 10%);
+      }
+
+      .form button:disabled {
+        border-color: rgb(255 255 255 / 12%);
+        color: var(--faint);
+        cursor: not-allowed;
+      }
+
+      .form button:focus-visible {
+        outline: 2px solid var(--focus);
+        outline-offset: 2px;
+      }
+
+      .status {
+        margin: 1rem 0 0;
+        font-size: 0.875rem;
+        color: var(--alert);
+      }
+
+      .note {
+        margin: 1.25rem 0 0;
+        font-size: 0.8125rem;
+        color: var(--faint);
+      }
+
+      .foot {
+        padding-top: 1.5rem;
+        font-size: 0.8125rem;
+      }
+
+      .sronly {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        margin: -1px;
+        padding: 0;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+      }
+
+      @media (max-width: 520px) {
+        .sign {
+          flex-direction: column;
+          align-items: stretch;
         }
 
-        main h2 {
-          font-size: 1.2rem;
+        .form button {
+          flex: 1 1 auto;
         }
+      }
 
-        .input-group input,
-        .input-group button {
-          font-size: 1rem;
+      @media (min-width: 768px) {
+        .page {
+          padding: 2.5rem 2rem 2rem;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .form button {
+          transition: none;
         }
       }
     </style>
   </head>
 
   <body>
-    <div class="container">
-      <header>
+    <main class="page">
+      <header class="head">
         <h1>New high score</h1>
+        <a class="link" href="/leaderboard">Leaderboard</a>
       </header>
-      <main>
-        <div class="iframe-container">
-          <iframe title="Replay" id="embed"></iframe>
+
+      <div class="replay">
+        <iframe title="Replay of your break" id="embed"></iframe>
+      </div>
+
+      <section class="sign">
+        <div>
+          <p class="scoreLine">
+            <span class="score" id="score">–</span>
+            <span class="unit">points</span>
+          </p>
+          <p class="board" id="board"></p>
         </div>
-        <h2>Congratulations!</h2>
-        <p id="info">Enter your initials below and join the leaderboard.</p>
-        <div class="input-group">
+
+        <form class="form" id="upload" novalidate>
+          <label class="sronly" for="initials">Your initials</label>
           <input
             id="initials"
             type="text"
             placeholder="XYZ"
             autofocus
             maxlength="3"
+            autocomplete="off"
+            autocapitalize="characters"
+            spellcheck="false"
           />
-          <button id="submit" type="button">Upload</button>
-        </div>
-      </main>
-      <footer>
-        <a href="https://github.com/tailuge/billiards" target="_blank"
+          <button id="submit" type="submit" disabled>Upload score</button>
+        </form>
+      </section>
+
+      <p class="status" id="status" role="status" aria-live="polite" hidden></p>
+      <p class="note">Scores stay on the board for seven days.</p>
+
+      <footer class="foot">
+        <a
+          class="link"
+          href="https://github.com/tailuge/billiards"
+          target="_blank"
+          rel="noopener"
           >GitHub</a
         >
-        |
-        <a
-          href="https://scoreboard-tailuge.vercel.app/leaderboard"
-          target="_blank"
-          >Leaderboard</a
-        >
       </footer>
-    </div>
+    </main>
 
     <script type="module">
+      const BOARD_NAMES = {
+        snooker: "Snooker",
+        nineball: "9-Ball",
+        eightball: "Eight Ball",
+        threecushion: "Three Cushion",
+        sagu: "Sagu",
+        libre: "Libre",
+      };
+
+      const query = globalThis.location.search;
+      const params = new URLSearchParams(query);
+
+      // Manual uploads never name the traditional board themselves: a
+      // non-practice three cushion break belongs on it. Every other rule keeps
+      // the board it arrived with.
+      function boardKey() {
+        return params.get("ruletype") === "threecushion" &&
+          params.get("practice") === "false"
+          ? "threecushion:traditional"
+          : params.get("ruletype");
+      }
+
+      function boardName(key) {
+        if (key === "threecushion:traditional") {
+          return "Three Cushion (Traditional)";
+        }
+        return BOARD_NAMES[key] || "";
+      }
+
       async function postData(url = "", data = "") {
-        const response = await fetch(url, {
+        return await fetch(url, {
           method: "POST",
           mode: "cors",
           cache: "no-cache",
@@ -247,29 +380,70 @@
           referrerPolicy: "no-referrer",
           body: data,
         });
-        return response;
       }
 
-      async function hiscore() {
-        const input = document.getElementById("initials");
-        const params = new URLSearchParams(globalThis.location.search);
+      const input = document.getElementById("initials");
+      const button = document.getElementById("submit");
+      const status = document.getElementById("status");
+
+      // Number(null) is 0, so a link without a score needs its own guard.
+      const scoreParam = params.get("score");
+      const score = scoreParam === null ? NaN : Number(scoreParam);
+      document.getElementById("score").textContent = Number.isFinite(score)
+        ? String(Math.floor(score))
+        : "–";
+      document.getElementById("board").textContent = boardName(boardKey());
+
+      function normalise(value) {
+        return value.toUpperCase().replace(/[^A-Z]/g, "").slice(0, 3);
+      }
+
+      input.addEventListener("input", () => {
+        const initials = normalise(input.value);
+        if (input.value !== initials) {
+          input.value = initials;
+        }
+        button.disabled = initials.length < 3;
+        status.hidden = true;
+      });
+
+      async function upload(event) {
+        event.preventDefault();
+        const initials = normalise(input.value);
+        if (initials.length < 3) {
+          return;
+        }
+
+        button.disabled = true;
         const url = new URL("/api/hiscore", globalThis.location.origin);
         const details = new URLSearchParams();
-        details.append("ruletype", params.get("ruletype"));
-        details.append("id", input.value);
-        url.search = details.toString();
-        await postData(url, globalThis.location.search);
-        globalThis.location.replace("/leaderboard");
+        details.append("ruletype", boardKey());
+        details.append("id", initials);
+        // URLSearchParams writes the board separator as %3A while /api/hiscore
+        // splits on a literal colon. Patch only that, so state is untouched.
+        url.search = details.toString().replace("%3A", ":");
+
+        try {
+          // The body stays the original query string verbatim: its
+          // practice=false is what makes the replay open in non-practice
+          // three cushion.
+          const response = await postData(url, query);
+          if (!response.ok) {
+            throw new Error(String(response.status));
+          }
+          globalThis.location.replace("/leaderboard");
+        } catch {
+          button.disabled = false;
+          status.textContent = "Upload failed. Check your connection and try again.";
+          status.hidden = false;
+        }
       }
 
-      const button = document.getElementById("submit");
-      button.onclick = hiscore;
+      document.getElementById("upload").addEventListener("submit", upload);
 
-      const replayurl = new URL("https://billiards.tailuge.workers.dev/"); // See src/config.ts for centralized configuration
-      const params = new URLSearchParams(globalThis.location.search);
-      replayurl.search = params.toString();
-      const iframe = document.getElementById("embed");
-      iframe.src = replayurl.toString();
+      const replay = new URL("https://billiards.tailuge.workers.dev/"); // See src/config.ts for centralized configuration
+      replay.search = new URLSearchParams(query).toString();
+      document.getElementById("embed").src = replay.toString();
     </script>
   </body>
 </html>

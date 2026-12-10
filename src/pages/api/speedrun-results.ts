@@ -1,10 +1,9 @@
 import type { NextRequest } from "next/server"
 import { kv } from "@vercel/kv"
 import { getUID } from "@/utils/uid"
+import { nodeApiHandler } from "@/utils/nodeApiHandler"
 
-export const config = {
-  runtime: "edge",
-}
+export const config = { api: { bodyParser: false } }
 
 const LEADERBOARD_KEY = "speedrun-leaderboard"
 const STATES_KEY = "speedrun-states"
@@ -25,7 +24,9 @@ interface SpeedrunStates {
   [id: string]: string
 }
 
-export default async function handler(request: NextRequest) {
+export default nodeApiHandler(handler)
+
+async function handler(request: NextRequest) {
   const { method } = request
 
   switch (method) {

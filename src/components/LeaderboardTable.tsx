@@ -1,6 +1,7 @@
 import React, { useMemo } from "react"
 import { LeaderboardItem } from "@/types/leaderboard"
 import { navigateTo } from "@/utils/navigation"
+import styles from "./LeaderboardTable.module.css"
 import { useLeaderboard } from "./hooks/useLeaderboard"
 
 interface LeaderboardTableProps {
@@ -11,23 +12,27 @@ interface LeaderboardTableProps {
 
 type LeaderboardRowItem = LeaderboardItem & { isPlaceholder: boolean }
 
-const cellClass = "px-0 py-0.5"
-const hideReplay = "@max-[300px]:hidden"
+// Rows are a fixed height, so exactly this many fill the scroll area before
+// anything scrolls. The scrollbar itself is hidden globally in globals.css.
+const VISIBLE_ROWS = 10
+const ROW_HEIGHT_PX = 32
 
-function renderTrophy(index: number) {
+function renderRank(index: number) {
   const icons = ["🏆", "🥈", "🥉", "🎖️"]
   const icon = icons[index]
-  if (!icon) return null
-  return <span className="text-[1.15rem]">{icon}</span>
+  if (icon) {
+    return <span className={styles.rankIcon}>{icon}</span>
+  }
+  return <span className={styles.rankNumber}>{index + 1}</span>
 }
 
-const PlaceholderRow: React.FC<{ id: string }> = ({ id }) => (
-  <tr key={id}>
-    <td className={`text-left ${cellClass} pl-0 pr-0`}>&nbsp;</td>
-    <td className={`text-left ${cellClass} pl-0`}>&nbsp;</td>
-    <td className={`text-left ${cellClass}`}>&nbsp;</td>
-    <td className={hideReplay} />
-    <td />
+const PlaceholderRow: React.FC = () => (
+  <tr className={styles.row}>
+    <td className={`${styles.cell} ${styles.rank}`} />
+    <td className={styles.cell} />
+    <td className={`${styles.cell} ${styles.score}`} />
+    <td className={`${styles.cell} ${styles.replay}`} />
+    <td className={`${styles.cell} ${styles.like}`} />
   </tr>
 )
 
@@ -44,31 +49,27 @@ const LeaderboardRow: React.FC<{
 
   return (
     <tr
-      className={`group hover:bg-gray-800/30 transition-colors cursor-pointer stagger-item`}
+      className={`${styles.row} ${styles.clickable}`}
       onClick={handleRowClick}
     >
-      <td className={`text-left ${cellClass} pl-0 pr-0`}>
-        <div className="flex items-center leading-none h-full">
-          {renderTrophy(index)}
-        </div>
+      <td className={`${styles.cell} ${styles.rank}`}>{renderRank(index)}</td>
+      <td className={`${styles.cell} ${styles.name}`} title={item.name}>
+        {item.name}
       </td>
-      <td
-        className={`text-left truncate leading-none ${cellClass} pl-0 text-gray-300`}
-      >
-        <span className="font-semibold">{item.name}</span>
+      <td className={`${styles.cell} ${styles.score}`}>{item.score}</td>
+      <td className={`${styles.cell} ${styles.replay}`}>
+        <a
+          href={`/api/rank/${item.id}?ruletype=${ruleType}`}
+          className={styles.replayLink}
+        >
+          replay
+        </a>
       </td>
-      <td
-        className={`text-center font-mono-data leading-none ${cellClass} text-gray-300`}
-      >
-        {item.score}
-      </td>
-      <td className={`text-right ${cellClass} text-gray-400 ${hideReplay}`}>
-        <a href={`/api/rank/${item.id}?ruletype=${ruleType}`}>replay</a>
-      </td>
-      <td className={`text-left ${cellClass}`}>
+      <td className={`${styles.cell} ${styles.like}`}>
         <button
+          type="button"
           onClick={(e) => onLike(e, item.id)}
-          className="inline-flex items-center bg-gray-700/30 text-gray-500 border border-gray-600/30 rounded-full px-[4px] py-0 text-[10px] cursor-pointer hover:bg-gray-600 hover:text-white transition-all ml-1"
+          className={styles.likeButton}
         >
           👍{"\u00A0"}
           {item.likes || 0}
@@ -84,12 +85,11 @@ function LeaderboardTable({
   initialData,
 }: LeaderboardTableProps) {
   const { data, handleLike } = useLeaderboard(ruleType, initialData)
+  const visibleRows = limit ?? VISIBLE_ROWS
 
   const rows = useMemo<LeaderboardRowItem[]>(() => {
     const displayData = limit ? data.slice(0, limit) : data
-    const placeholdersCount = limit
-      ? Math.max(0, limit - displayData.length)
-      : 0
+    const placeholdersCount = Math.max(0, visibleRows - displayData.length)
 
     return [
       ...displayData.map((item) => ({ ...item, isPlaceholder: false })),
@@ -101,7 +101,7 @@ function LeaderboardTable({
         isPlaceholder: true,
       })),
     ]
-  }, [data, limit, ruleType])
+  }, [data, limit, ruleType, visibleRows])
 
   const onLike = (e: React.MouseEvent, id: string) => {
     e.stopPropagation()
@@ -109,12 +109,15 @@ function LeaderboardTable({
   }
 
   return (
-    <div className="w-full overflow-x-auto @container">
-      <table className="w-full table-fixed border-collapse text-sm">
+    <div
+      className={styles.viewport}
+      style={{ maxHeight: visibleRows * ROW_HEIGHT_PX }}
+    >
+      <table className={styles.table}>
         <tbody>
           {rows.map((item, index) =>
             item.isPlaceholder ? (
-              <PlaceholderRow key={item.id} id={item.id} />
+              <PlaceholderRow key={item.id} />
             ) : (
               <LeaderboardRow
                 key={item.id}

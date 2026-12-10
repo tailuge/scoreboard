@@ -3,14 +3,15 @@ import { kv } from "@vercel/kv"
 import { ScoreTable } from "@/services/scoretable"
 import { ScoreData } from "@/types/score"
 import { corsResponse } from "@/utils/cors"
+import { nodeApiHandler } from "@/utils/nodeApiHandler"
 
-export const config = {
-  runtime: "edge",
-}
+export const config = { api: { bodyParser: false } }
 
 const scoretable = new ScoreTable(kv)
 
-export default async function handler(request: NextRequest) {
+export default nodeApiHandler(handler)
+
+async function handler(request: NextRequest) {
   const url = request.nextUrl
   const body = await request.text()
   const params = new URLSearchParams(body)

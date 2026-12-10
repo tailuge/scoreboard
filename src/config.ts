@@ -22,11 +22,11 @@ export const LEADERBOARD_TABLES: { name: string; ruleType: string }[] =
   GAME_TYPES.flatMap((game) =>
     game.ruleType === "threecushion"
       ? [
-          { name: game.name, ruleType: game.ruleType },
           {
             name: "Three Cushion (Traditional)",
             ruleType: "threecushion:traditional",
           },
+          { name: game.name, ruleType: game.ruleType },
         ]
       : [{ name: game.name, ruleType: game.ruleType }]
   )
