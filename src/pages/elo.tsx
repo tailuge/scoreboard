@@ -123,8 +123,12 @@ export default function EloPage({ games }: { games: GameElo[] }) {
                             className={`${styles.cell} ${styles.num}`}
                             title={`Rating deviation ±${player.rd}`}
                           >
-                            {player.rating}
-                            <span className={styles.rd}>±{player.rd}</span>
+                            <span className={styles.ratingCell}>
+                              <span className={styles.ratingValue}>
+                                {player.rating}
+                              </span>
+                              <span className={styles.rd}>±{player.rd}</span>
+                            </span>
                           </td>
                           <td className={`${styles.cell} ${styles.record}`}>
                             <span className={styles.wins}>{player.wins}</span>
