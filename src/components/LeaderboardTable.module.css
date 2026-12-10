@@ -100,10 +100,19 @@
   font: inherit;
   font-size: 0.75rem;
   cursor: pointer;
+  /* The emoji carries the colour; the count is already grey. */
+  filter: grayscale(1);
+  opacity: 0.5;
+  transition:
+    filter 120ms ease,
+    opacity 120ms ease;
 }
 
-.likeButton:hover {
+.likeButton:hover,
+.likeButton:focus-visible {
   color: #e4e4e7;
+  filter: grayscale(0);
+  opacity: 1;
 }
 
 .replayLink:focus-visible,

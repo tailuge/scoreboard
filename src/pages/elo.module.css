@@ -147,7 +147,7 @@
 }
 
 .rank {
-  width: 2.25rem;
+  width: 2rem;
   padding-left: 0.75rem;
   text-align: left;
 }
@@ -194,8 +194,9 @@
   color: var(--faint);
 }
 
+/* Wide enough for a 9999/9999 record in tabular figures. */
 .record {
-  width: 3rem;
+  width: 5.5rem;
   text-align: right;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -214,7 +215,7 @@
 }
 
 .score {
-  width: 3.25rem;
+  width: 3rem;
   padding-right: 0.75rem;
   text-align: right;
   font-variant-numeric: tabular-nums;
