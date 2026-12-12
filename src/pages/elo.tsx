@@ -11,7 +11,7 @@ import {
 import styles from "./elo.module.css"
 
 const LOBBY_URL = "https://billiards.tailuge.workers.dev/lobby"
-const TOP_PLAYERS = 20
+const TOP_PLAYERS = 10
 
 type GameElo = {
   name: string
@@ -66,82 +66,76 @@ export default function EloPage({ games }: { games: GameElo[] }) {
                   No rated games yet. Finish a game to appear here.
                 </p>
               ) : (
-                <div className={styles.tableWrap}>
-                  <table className={styles.table}>
-                    <thead>
-                      <tr className={styles.headRow}>
-                        <th
-                          scope="col"
-                          className={`${styles.cell} ${styles.rank}`}
-                        >
-                          #
-                        </th>
-                        <th scope="col" className={styles.cell}>
-                          Player
-                        </th>
-                        <th
-                          scope="col"
-                          className={`${styles.cell} ${styles.num}`}
-                        >
-                          Rating
-                        </th>
-                        <th
-                          scope="col"
-                          className={`${styles.cell} ${styles.record}`}
-                        >
-                          w/l
-                        </th>
-                        <th
-                          scope="col"
-                          className={`${styles.cell} ${styles.score}`}
-                        >
-                          Score
-                        </th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {game.players.map((player, index) => (
-                        <tr key={player.name} className={styles.row}>
-                          <td className={`${styles.cell} ${styles.rank}`}>
-                            <span className={styles.rankNumber}>
-                              {index + 1}
-                            </span>
-                          </td>
-                          <td className={`${styles.cell} ${styles.name}`}>
-                            <Link
-                              href={`/player/${encodeURIComponent(player.name)}?ruleType=${game.ruleType}`}
-                              className={styles.nameLink}
-                              title={player.name}
-                            >
-                              {player.name}
-                            </Link>
-                          </td>
-                          <td
-                            className={`${styles.cell} ${styles.num}`}
-                            title={`Rating deviation ±${player.rd}`}
+                <table className={styles.table}>
+                  <thead>
+                    <tr className={styles.headRow}>
+                      <th
+                        scope="col"
+                        className={`${styles.cell} ${styles.rank}`}
+                      >
+                        #
+                      </th>
+                      <th scope="col" className={styles.cell}>
+                        Player
+                      </th>
+                      <th
+                        scope="col"
+                        className={`${styles.cell} ${styles.num}`}
+                      >
+                        Rating
+                      </th>
+                      <th
+                        scope="col"
+                        className={`${styles.cell} ${styles.record}`}
+                      >
+                        w/l
+                      </th>
+                      <th
+                        scope="col"
+                        className={`${styles.cell} ${styles.score}`}
+                      >
+                        Score
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {game.players.map((player, index) => (
+                      <tr key={player.name} className={styles.row}>
+                        <td className={`${styles.cell} ${styles.rank}`}>
+                          <span className={styles.rankNumber}>{index + 1}</span>
+                        </td>
+                        <td className={`${styles.cell} ${styles.name}`}>
+                          <Link
+                            href={`/player/${encodeURIComponent(player.name)}?ruleType=${game.ruleType}`}
+                            className={styles.nameLink}
+                            title={player.name}
                           >
-                            <span className={styles.ratingCell}>
-                              <span className={styles.ratingValue}>
-                                {player.rating}
-                              </span>
-                              <span className={styles.rd}>±{player.rd}</span>
+                            {player.name}
+                          </Link>
+                        </td>
+                        <td
+                          className={`${styles.cell} ${styles.num}`}
+                          title={`Rating deviation ±${player.rd}`}
+                        >
+                          <span className={styles.ratingCell}>
+                            <span className={styles.ratingValue}>
+                              {player.rating}
                             </span>
-                          </td>
-                          <td className={`${styles.cell} ${styles.record}`}>
-                            <span className={styles.wins}>{player.wins}</span>
-                            <span className={styles.sep}>/</span>
-                            <span className={styles.losses}>
-                              {player.losses}
-                            </span>
-                          </td>
-                          <td className={`${styles.cell} ${styles.score}`}>
-                            {player.conservativeRating}
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
+                            <span className={styles.rd}>±{player.rd}</span>
+                          </span>
+                        </td>
+                        <td className={`${styles.cell} ${styles.record}`}>
+                          <span className={styles.wins}>{player.wins}</span>
+                          <span className={styles.sep}>/</span>
+                          <span className={styles.losses}>{player.losses}</span>
+                        </td>
+                        <td className={`${styles.cell} ${styles.score}`}>
+                          {player.conservativeRating}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
               )}
             </section>
           ))}

@@ -105,13 +105,6 @@
   text-overflow: ellipsis;
 }
 
-/* Header plus ten 1.5rem rows; anything past that scrolls. */
-.tableWrap {
-  max-height: 16.5rem;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-}
-
 .table {
   width: 100%;
   table-layout: fixed;
@@ -132,8 +125,10 @@
   height: 1.5rem;
 }
 
+/* Alternate rows darken the panel instead of lightening it. Darker rows keep
+   the grey text readable and keep the stripes visible. */
 .row:nth-child(odd) {
-  background: rgb(255 255 255 / 3%);
+  background: rgb(0 0 0 / 25%);
 }
 
 .row:hover {

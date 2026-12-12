@@ -104,7 +104,7 @@ describe("LeaderboardTable", () => {
     render(<LeaderboardTable ruleType="snooker" />)
     await waitFor(() => screen.getByText("Player 1"))
 
-    // Four players + six placeholders fill the ten-row scroll viewport
+    // Four players + six placeholders fill the ten-row table
     const tableBody = screen.getByRole("rowgroup")
     expect(tableBody.querySelectorAll("tr")).toHaveLength(10)
 

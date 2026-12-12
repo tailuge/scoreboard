@@ -12,10 +12,9 @@ interface LeaderboardTableProps {
 
 type LeaderboardRowItem = LeaderboardItem & { isPlaceholder: boolean }
 
-// Rows are a fixed height, so exactly this many fill the scroll area before
-// anything scrolls. The scrollbar itself is hidden globally in globals.css.
+// Every panel shows at most this many rows. Short lists get empty rows so the
+// panels keep a common height, and no panel scrolls on its own.
 const VISIBLE_ROWS = 10
-const ROW_HEIGHT_PX = 24
 
 function renderRank(index: number) {
   const icons = ["🏆", "🥈", "🥉", "🎖️"]
@@ -88,7 +87,7 @@ function LeaderboardTable({
   const visibleRows = limit ?? VISIBLE_ROWS
 
   const rows = useMemo<LeaderboardRowItem[]>(() => {
-    const displayData = limit ? data.slice(0, limit) : data
+    const displayData = data.slice(0, visibleRows)
     const placeholdersCount = Math.max(0, visibleRows - displayData.length)
 
     return [
@@ -101,7 +100,7 @@ function LeaderboardTable({
         isPlaceholder: true,
       })),
     ]
-  }, [data, limit, ruleType, visibleRows])
+  }, [data, ruleType, visibleRows])
 
   const onLike = (e: React.MouseEvent, id: string) => {
     e.stopPropagation()
@@ -109,28 +108,23 @@ function LeaderboardTable({
   }
 
   return (
-    <div
-      className={styles.viewport}
-      style={{ maxHeight: visibleRows * ROW_HEIGHT_PX }}
-    >
-      <table className={styles.table}>
-        <tbody>
-          {rows.map((item, index) =>
-            item.isPlaceholder ? (
-              <PlaceholderRow key={item.id} />
-            ) : (
-              <LeaderboardRow
-                key={item.id}
-                item={item}
-                index={index}
-                ruleType={ruleType}
-                onLike={onLike}
-              />
-            )
-          )}
-        </tbody>
-      </table>
-    </div>
+    <table className={styles.table}>
+      <tbody>
+        {rows.map((item, index) =>
+          item.isPlaceholder ? (
+            <PlaceholderRow key={item.id} />
+          ) : (
+            <LeaderboardRow
+              key={item.id}
+              item={item}
+              index={index}
+              ruleType={ruleType}
+              onLike={onLike}
+            />
+          )
+        )}
+      </tbody>
+    </table>
   )
 }
 
