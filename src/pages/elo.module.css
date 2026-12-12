@@ -3,7 +3,6 @@
   --panel: #17191c;
   --text: #d4d4d8;
   --muted: #a1a1aa;
-  --faint: #71717a;
   --bright: #f4f4f5;
   --accent: #38bdf8;
 
@@ -30,8 +29,8 @@
   align-items: flex-end;
   justify-content: space-between;
   gap: 0.5rem 2rem;
-  margin-bottom: 0.75rem;
-  padding-bottom: 0.75rem;
+  margin-bottom: 0.375rem;
+  padding-bottom: 0.375rem;
   border-bottom: 1px solid var(--line);
 }
 
@@ -96,7 +95,7 @@
 
 .panelTitle {
   margin: 0;
-  padding: 0.5rem 1rem;
+  padding: 0.25rem 1rem;
   border-bottom: 1px solid var(--line);
   font-size: 0.9375rem;
   font-weight: 200;
@@ -106,9 +105,9 @@
   text-overflow: ellipsis;
 }
 
-/* Header plus ten 1.75rem rows; anything past that scrolls. */
+/* Header plus ten 1.5rem rows; anything past that scrolls. */
 .tableWrap {
-  max-height: 19rem;
+  max-height: 16.5rem;
   overflow-y: auto;
   overscroll-behavior: contain;
 }
@@ -126,11 +125,11 @@
   font-size: 0.75rem;
   font-weight: 400;
   text-align: left;
-  color: var(--faint);
+  color: var(--muted);
 }
 
 .row {
-  height: 1.75rem;
+  height: 1.5rem;
 }
 
 .row:nth-child(odd) {
@@ -155,7 +154,7 @@
 .rankNumber {
   font-size: 0.75rem;
   font-variant-numeric: tabular-nums;
-  color: var(--faint);
+  color: var(--muted);
 }
 
 .name {
@@ -205,7 +204,7 @@
   font-size: 0.75rem;
   text-align: left;
   white-space: nowrap;
-  color: var(--faint);
+  color: var(--muted);
 }
 
 /* Wide enough for a 9999/9999 record in tabular figures. */
@@ -225,7 +224,7 @@
 }
 
 .sep {
-  color: var(--faint);
+  color: var(--muted);
 }
 
 .score {
@@ -238,7 +237,7 @@
 
 .empty {
   margin: 0;
-  padding: 1rem;
+  padding: 0.75rem;
   font-size: 0.875rem;
   color: var(--muted);
 }

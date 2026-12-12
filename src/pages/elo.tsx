@@ -49,9 +49,6 @@ export default function EloPage({ games }: { games: GameElo[] }) {
         <header className={styles.header}>
           <div>
             <h1 className={styles.title}>ELO ratings</h1>
-            <p className={styles.note}>
-              Glicko-2. Score is rating minus twice the rating deviation.
-            </p>
           </div>
           <a className={styles.lobbyLink} href={LOBBY_URL}>
             Back to lobby

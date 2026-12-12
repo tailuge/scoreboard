@@ -1,7 +1,7 @@
-/* Ten 1.75rem rows fill the viewport; anything past that scrolls. The
+/* Ten 1.5rem rows fill the viewport; anything past that scrolls. The
    scrollbar itself is hidden globally in globals.css. */
 .viewport {
-  max-height: 17.5rem;
+  max-height: 15rem;
   overflow-y: auto;
   overscroll-behavior: contain;
 }
@@ -14,7 +14,7 @@
 }
 
 .row {
-  height: 1.75rem;
+  height: 1.5rem;
 }
 
 .row:nth-child(odd) {
@@ -31,7 +31,7 @@
 }
 
 .cell {
-  height: 1.75rem;
+  height: 1.5rem;
   padding: 0;
   vertical-align: middle;
 }
@@ -50,7 +50,7 @@
 .rankNumber {
   font-size: 0.75rem;
   font-variant-numeric: tabular-nums;
-  color: #71717a;
+  color: #a1a1aa;
 }
 
 .name {
@@ -75,7 +75,7 @@
 }
 
 .replayLink {
-  color: #71717a;
+  color: #a1a1aa;
   text-decoration: none;
   text-underline-offset: 2px;
 }

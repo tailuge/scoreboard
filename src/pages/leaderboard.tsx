@@ -22,8 +22,7 @@ const LeaderboardPage: React.FC = () => {
           <div>
             <h1 className={styles.title}>Leaderboard</h1>
             <p className={styles.note}>
-              Top scores from the last seven days. Open a row to watch its
-              replay.
+              Top scores from the last seven days. Click to watch replay.
             </p>
           </div>
           <a className={styles.lobbyLink} href={LOBBY_URL}>

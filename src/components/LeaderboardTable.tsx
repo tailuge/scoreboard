@@ -15,7 +15,7 @@ type LeaderboardRowItem = LeaderboardItem & { isPlaceholder: boolean }
 // Rows are a fixed height, so exactly this many fill the scroll area before
 // anything scrolls. The scrollbar itself is hidden globally in globals.css.
 const VISIBLE_ROWS = 10
-const ROW_HEIGHT_PX = 32
+const ROW_HEIGHT_PX = 24
 
 function renderRank(index: number) {
   const icons = ["🏆", "🥈", "🥉", "🎖️"]
