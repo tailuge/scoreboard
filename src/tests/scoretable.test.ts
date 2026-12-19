@@ -38,8 +38,9 @@ describe("ScoreTable", () => {
     expect(await scoreTable.topTen("nineball")).toHaveLength(10)
   })
 
-  it("should hide scores older than 7 days", async () => {
-    const week = 7 * 24 * 60 * 60 * 1000
+  const week = 7 * 24 * 60 * 60 * 1000
+
+  it("should keep an expired row while the board has space", async () => {
     let clock = Date.UTC(2026, 0, 1)
     const scoreTable = new ScoreTable(mockKv, () => clock)
 
@@ -47,12 +48,87 @@ describe("ScoreTable", () => {
     const [item] = await scoreTable.topTen("nineball")
     expect(item.name).toEqual("user")
 
-    clock += week
-    expect(await scoreTable.topTen("nineball")).toHaveLength(1)
+    clock += week + 1
+    const rows = await scoreTable.topTen("nineball")
+    expect(rows).toHaveLength(1)
+    expect(await scoreTable.getById("nineball", item.id)).toBeDefined()
+  })
 
+  it("should remove just the oldest expired row when a full board gets a new score", async () => {
+    let clock = Date.UTC(2026, 0, 1)
+    const scoreTable = new ScoreTable(mockKv, () => clock)
+
+    for (let i = 1; i <= 10; i++) {
+      await scoreTable.add("nineball", i, `old-${i}`, { i })
+      clock += 1
+    }
+    clock += week
+
+    await scoreTable.add("nineball", 100, "new", {})
+
+    const stored = await mockKv.zrange(scoreTable.dbKey("nineball"), 0, -1)
+    expect(stored).toHaveLength(10)
+    expect(stored.map((row: any) => row.name)).not.toContain("old-1")
+    expect(stored.map((row: any) => row.name)).toContain("new")
+    expect(stored.map((row: any) => row.name)).toContain("old-2")
+  })
+
+  it("should remove the lowest ranked score when a full board has no expired rows", async () => {
+    let clock = Date.UTC(2026, 0, 1)
+    const scoreTable = new ScoreTable(mockKv, () => clock)
     clock += 1
-    expect(await scoreTable.topTen("nineball")).toHaveLength(0)
-    expect(await scoreTable.getById("nineball", item.id)).toBeUndefined()
+
+    for (let i = 1; i <= 10; i++) {
+      await scoreTable.add("nineball", i, `score-${i}`, { i })
+    }
+    await scoreTable.add("nineball", 11, "score-11", {})
+
+    const stored = await mockKv.zrange(scoreTable.dbKey("nineball"), 0, -1)
+    expect(stored).toHaveLength(10)
+    expect(stored.map((row: any) => row.name)).not.toContain("score-1")
+    expect(stored.map((row: any) => row.name)).toContain("score-11")
+  })
+
+  it("should remove an expired high score before trimming a fresh low score", async () => {
+    let clock = Date.UTC(2026, 0, 1)
+    const scoreTable = new ScoreTable(mockKv, () => clock)
+
+    await scoreTable.add("nineball", 100, "old-high", {})
+    clock += week + 1
+    for (let i = 1; i <= 9; i++) {
+      await scoreTable.add("nineball", i, `live-${i}`, { i })
+    }
+    await scoreTable.add("nineball", 0.5, "fresh-low", {})
+
+    const stored = await mockKv.zrange(scoreTable.dbKey("nineball"), 0, -1)
+    expect(stored).toHaveLength(10)
+    expect(stored.map((row: any) => row.name)).not.toContain("old-high")
+    expect(stored.map((row: any) => row.name)).toContain("fresh-low")
+  })
+
+  it("should treat a row without at as expired when evicting", async () => {
+    const scoreTable = new ScoreTable(mockKv, () => Date.UTC(2026, 0, 1))
+    const key = scoreTable.dbKey("nineball")
+    for (let i = 1; i <= 10; i++) {
+      await mockKv.zadd(key, {
+        score: i,
+        member: {
+          name: `legacy-${i}`,
+          score: i,
+          data: "",
+          likes: 0,
+          id: `l${i}`,
+        },
+      })
+    }
+
+    await scoreTable.add("nineball", 100, "new", {})
+
+    const stored = await mockKv.zrange(key, 0, -1)
+    expect(stored).toHaveLength(10)
+    expect(stored.map((row: any) => row.name)).toContain("new")
+    expect(stored.map((row: any) => row.name)).not.toContain("legacy-1")
+    expect(stored.filter((row: any) => row.at === undefined)).toHaveLength(9)
   })
 
   it("should give an allowlisted variant its own board", async () => {
