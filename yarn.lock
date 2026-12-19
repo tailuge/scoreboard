@@ -1465,10 +1465,10 @@
   resolved "https://registry.yarnpkg.com/@swc/helpers/-/helpers-0.5.24.tgz#b1a41a35fcfb1413564981be1bab04b46168961b"
   integrity sha512-6tcXo4kA8HgGO7AVmawB57RYi/piBPYVHVcO6dXjX+SZw8GoHmi262sp4v2Ha2kNP9Cx84qei27yT+fjS1lxgg==
 
-"@tailuge/messaging@1.63.0":
-  version "1.63.0"
-  resolved "https://registry.yarnpkg.com/@tailuge/messaging/-/messaging-1.63.0.tgz#d81cd1a1e94b19dc13dea3ea50eaa31e17ef23da"
-  integrity sha512-MOGVbsPkddQgc3R+nGmE9K2ymYULSMhojCSgD1A6l2+K2zvvNDw3mkI1rpiQY2xJ62NeFft4KL66Q57TpXnovw==
+"@tailuge/messaging@1.64.0":
+  version "1.64.0"
+  resolved "https://registry.yarnpkg.com/@tailuge/messaging/-/messaging-1.64.0.tgz#eac3ad5f356dab453e3ece7c1406551cce2bc59b"
+  integrity sha512-FY1N/jZqzfo7acK6O3TzASOs5CKLR566gsQZcFSm33j4kd61m7nGMvMu91GNSu4uOHygoDBGDVZnWyV0z4xe9A==
   dependencies:
     lit "^3.3.3"
 
